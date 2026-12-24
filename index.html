@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>گرداننده مافیا</title>
+<meta name="claude:search" content="A Persian (Farsi) narrator app for the Mafia party game, also known as Werewolf. Pick a scenario, deal secret role cards in random player order (players draw a face-down card or the device assigns one), then run nights and days with a role board for the narrator, wake order, optional night log, speaking and challenge timers with a bell, and voting. It opens on a 3D title screen: a film-noir gangster in a black suit and fedora sits at a dark desk with a revolver, a cigar and a lamp, and turns his head toward the pointer. Nightfall, sunrise and card reveals are animated in 3D. Dark aubergine look with illustrated character portraits; each scenario has its own world, such as noir, neon city, seventies disco, old Tehran, lumberjacks or the Wild West, on role cards in red, turquoise and saffron.">
+<meta name="description" content="گرداننده بازی مافیا: پخش کارت، شب، روز، تایمر و رأی‌گیری"><meta name="theme-color" content="#1b1026"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+/* کاشی شب: زمینه بادمجانی، مافیا قرمز، شهر فیروزه‌ای، مستقل زعفرانی */
+:root,:root[data-theme]{color-scheme:dark;--bg:#1b1026;--pan:#2a1a39;--pan2:#3a264c;--ink:#fbf0dc;--dim:#c5b3cc;--m:#e5483d;--c:#2bb3b5;--i:#f0b03a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,Vazirmatn,Tahoma,sans-serif;font-weight:400;line-height:1.2;margin:0}h1{font-size:32px}h2{font-size:26px}h3{font-size:20px}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:12px;background:var(--pan2);min-height:44px;min-width:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.38;cursor:default}:focus-visible{outline:3px solid var(--i);outline-offset:2px}
+input,textarea{width:100%;background:#140b1d;border:1px solid #5b4570;border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px}
+.go{background:var(--i);color:#25130a;font-weight:800;font-size:17px}.red{background:#a82a2a}.ghost{background:none;border:1px solid #6a5280}
+.w{max-width:760px;margin:auto;padding:14px 16px 130px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.f{flex:1}
+.dim{color:var(--dim);font-size:14px}.pan{background:var(--pan);border-radius:16px;padding:14px;margin-top:12px}.pan>*+*{margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.on{background:var(--ink);color:#25130a;font-weight:800}
+.scr{display:flex;gap:8px;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}.scr button{flex:none}
+.bar{position:fixed;inset:auto 0 0;background:#120919;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}.bar>div{max-width:728px;margin:auto}
+svg{display:block;width:100%}.l{fill:#fdeac8}.g{fill:#e0b06a}.d{fill:#23102d}.sl{fill:none;stroke:#fdeac8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.sd{fill:none;stroke:#23102d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:8px;max-width:760px;margin:auto;padding:12px 16px 0}header h1{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}@media(min-width:620px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ghd{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--k);padding-top:8px}.ghd h3{font-size:22px;font-weight:400}
+.card{background:var(--pan);border-radius:14px;overflow:hidden;text-align:center;position:relative}.card.off svg{opacity:.35}
+.card .pic{padding:8px 8px 0;background:none;width:100%;border-radius:0;display:block}.card b{font:400 18px/1.3 Lalezar,Vazirmatn,sans-serif;display:block;padding:4px 2px}
+.card{display:flex;flex-direction:column}.card .st{display:flex;margin-top:auto}.card .st button{flex:1;border-radius:0;padding:0;font-size:22px;background:var(--pan2)}.card .st button+button{margin-inline-start:1px}
+.bdg{position:absolute;top:8px;inset-inline-start:8px;background:var(--ink);color:#25130a;border-radius:9px;min-width:30px;font-weight:800;z-index:1}
+.bal{display:flex;height:8px;border-radius:9px;overflow:hidden;margin-bottom:8px;background:#333}.bal i{display:block}
+.sm{--k:var(--m)}.sc{--k:var(--c)}.si{--k:var(--i)}.tag{color:var(--k);font-weight:800}
+.big{width:min(74vw,300px);margin:18px auto;perspective:900px;background:none;padding:0;display:block;border-radius:22px}
+.flip{display:grid;transition:transform .5s;transform-style:preserve-3d}.flip>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;background:var(--pan);padding:16px;display:flex;flex-direction:column;justify-content:center}.flip>:last-child{transform:rotateY(180deg)}.up .flip{transform:rotateY(180deg)}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #453257}.pl svg{width:40px;flex:none}.dead{opacity:.5}.dead b{text-decoration:line-through}
+.step{border-inline-start:0}.res{background:#140b1d;border-radius:10px;padding:8px 12px;font-weight:600}
+.clock{font:400 76px/1 Lalezar,Vazirmatn,sans-serif;text-align:center}.hot{color:var(--m)}
+
+.ring{position:relative;width:min(72vw,270px);margin:6px auto 2px;--t:var(--c)}.ring.chl{--t:var(--i)}.ring.low{--t:var(--m)}
+.ring svg{transform:rotate(-90deg)}.ring .arc{fill:none;stroke:var(--t);stroke-width:13;stroke-linecap:round;transition:stroke .4s}
+.ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .num{font:400 84px/1 Lalezar,Vazirmatn,sans-serif;color:var(--t);transition:color .4s}.ring .who{max-width:62%;font-weight:800;line-height:1.35}
+.ring.run.low .num{animation:pls 1s infinite}.ring.done{animation:shk .5s 4}.ring.done .face{fill:#5a1c2a}
+@keyframes pls{50%{transform:scale(1.1)}}@keyframes shk{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.ctl{display:flex;align-items:center;justify-content:center;gap:18px}.ctl button{width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center}.ctl .go{width:76px;height:76px}.ctl svg{width:26px;fill:currentColor}.ctl .go svg{width:34px}
+.no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#25130a;font-weight:800;display:grid;place-items:center}
+.pl .nt{color:var(--i);font-size:14px;line-height:1.5}.pl.out{background:#4a1a2a;border-radius:12px;padding-inline:8px}
+.opt{display:block;width:100%;text-align:start;border:2px solid transparent;padding:12px 14px}.opt.sel{border-color:var(--i);background:#4a3260}.opt b{display:block}
+.drop{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:start;background:none;border-radius:0;padding:14px}.drop b{display:block;font:400 24px/1.3 Lalezar,Vazirmatn,sans-serif}.chv{width:24px;flex:none;transition:transform .25s}[aria-expanded=true]>.chv{transform:rotate(180deg)}.tsb{display:inline-flex;align-items:center;gap:6px}.tsb .chv{width:18px}.dbody{padding:0 14px 10px;animation:dn .25s}@keyframes dn{from{opacity:0;transform:translateY(-8px)}}
+.bellb{position:absolute;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;padding:11px;z-index:1}.bellb:active{transform:rotate(14deg)}
+.call{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:4px}.call .huge{width:76px;height:76px;border-radius:50%;background:var(--i);color:#25130a;font-size:52px;display:grid;place-items:center;flex:none;box-shadow:0 0 0 6px #f0b03a33}
+.deck{display:flex;flex-direction:column;gap:9px;margin:12px -6px 0;padding:10px;border-radius:22px;background:var(--fa)}.deck>div{flex:1;display:flex;gap:9px;min-height:0}
+.deck button{flex:1;min-height:0;padding:5px;border-radius:13px;background:var(--fr);animation:dl .35s both;transition:transform .15s}.deck button:active{transform:scale(.95)}.deck button.gone{visibility:hidden;animation:none}
+.deck span{display:grid;place-items:center;width:100%;height:100%;border-radius:9px;background:repeating-linear-gradient(45deg,#ffffff17 0 2px,transparent 2px 11px),repeating-linear-gradient(-45deg,#ffffff17 0 2px,transparent 2px 11px),linear-gradient(var(--ba),var(--bb))}.deck svg{width:min(62%,64px)}
+@keyframes dl{from{opacity:0;transform:translateY(24px) rotate(-5deg)}}main.full{padding-bottom:12px}
+.huge{font:400 92px/1 Lalezar,Vazirmatn,sans-serif;color:var(--i)}
+.win{background:var(--k);color:#1b1026;border-radius:16px;padding:14px;margin-top:12px;text-align:center}
+dialog{background:var(--pan);color:var(--ink);border:0;border-radius:20px;width:min(92vw,440px);max-height:86vh;padding:18px}dialog::backdrop{background:#0b0510cc}dialog>div>*+*{margin-top:12px}
+/* عمق و حرکت سه‌بعدی */
+.go{box-shadow:inset 0 1px #ffe3a6,0 5px 0 #a8661a;transition:transform .1s,box-shadow .1s}.go:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 1px #ffe3a6,0 1px 0 #a8661a}
+.pan,.card{box-shadow:inset 0 1px #ffffff17,0 10px 22px #0b051073}
+.card .pic,.big,.deck button,.tlt{--rx:0deg;--ry:0deg}.card .pic,.tlt{position:relative;transition:transform .3s}
+.card .pic.tl,.big.tl,.deck button.tl,.tlt.tl{transform:perspective(620px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.05);transition:transform .08s}.card:has(.tl){overflow:visible;z-index:2}
+.tl::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,20%),#fff6dc66,transparent 48%);mix-blend-mode:screen}.big,.deck button{position:relative}
+.grid.in .card:nth-child(-n+16){animation:fi .6s both cubic-bezier(.2,.9,.3,1.15);animation-delay:calc(var(--q,0)*55ms)}@keyframes fi{from{opacity:0;transform:perspective(700px) translateY(46px) rotateX(-62deg)}}
+.flip{transition:transform .85s cubic-bezier(.3,1.35,.45,1)}.flip>*{position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff14,0 22px 44px #0b0510aa}
+.up .flip>:last-child::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,#fff3cc66 50%,transparent 58%);animation:sh 1.1s .35s both;pointer-events:none}@keyframes sh{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
+#tr{position:fixed;inset:0;z-index:31;display:grid;place-items:center;align-content:end;padding-bottom:24vh;background:none;border-radius:0;width:100%;perspective:700px}#tr[hidden]{display:none}
+#tr b,#intro h2{font:400 clamp(58px,17vw,104px)/1.1 Lalezar,Vazirmatn,sans-serif;color:#fdeac8;text-shadow:0 1px #d9b98a,0 2px #c79f6c,0 3px #a8663c,0 4px #8a3a30,0 5px #6a2230,0 6px #4a1628,0 14px 26px #0b0510}
+#tr b{animation:tb 1.7s both cubic-bezier(.2,.9,.3,1)}@keyframes tb{0%{opacity:0;transform:rotateX(85deg) translateY(60px)}35%,78%{opacity:1;transform:none}100%{opacity:0;transform:rotateX(-50deg) translateY(-30px)}}
+#toast{pointer-events:none;position:fixed;inset:12px 16px auto;margin:auto;max-width:440px;background:var(--ink);color:#25130a;border-radius:12px;padding:10px 14px;z-index:20;font-weight:600}
+</style>
+<style>
+#intro{position:fixed;inset:0;z-index:42;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;text-align:center;padding:20px 20px calc(44px + env(safe-area-inset-bottom,0px));background:#030203;overflow:hidden}#intro[hidden]{display:none}
+#intro>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 42%;transition:opacity .9s}#intro::after{content:"";position:absolute;inset:58% 0 0;background:linear-gradient(transparent,#050305d0 55%,#050305);z-index:0}#intro>:not(img){position:relative;z-index:1}
+#intro h2{font-size:clamp(50px,14.5vw,96px)}#intro p{text-wrap:balance;color:#d8c4ae;font-size:17px;text-shadow:0 1px 8px #000}#intro .go{font:400 26px/1 Lalezar,Vazirmatn,sans-serif;min-height:64px;min-width:min(74vw,300px);border-radius:18px;margin-top:8px}
+#intro.live{background:none}#intro.live>img{opacity:0}#intro.out>:not(img){transition:transform .7s cubic-bezier(.6,0,.9,.4),opacity .55s;transform:perspective(600px) translate3d(0,90px,220px) rotateX(-28deg);opacity:0}#intro.out::after{opacity:0;transition:opacity .6s}
+@media(min-aspect-ratio:13/10){#intro{align-items:flex-end;padding-inline-end:5vw;padding-bottom:9vh}#intro::after{inset:0;background:linear-gradient(90deg,#030203e6,#03020399 24%,transparent 42%)}#intro>:not(img){max-width:31vw}#intro h2{font-size:clamp(40px,6.6vw,104px)}#intro .go{min-width:min(27vw,300px)}}
+body.lock{overflow:hidden}.hm{all:unset;cursor:pointer;font:inherit;color:inherit}.hm:focus-visible{outline:2px solid #f0b03a;outline-offset:4px;border-radius:8px}
+</style>
+<section id="intro" aria-label="صفحه ورود"><img src="g-base.webp" alt="">
+<h2>گرداننده مافیا</h2><p id="ip"></p><button class="go" data-a="enter">ورود به بازی</button></section>
+<button id="tr" hidden aria-label="رد کردن"></button>
+<header><h1><button data-a="intro" class="hm" aria-label="گرداننده مافیا، رفتن به صفحه ورود">گرداننده مافیا</button></h1><button id="undo" data-a="undo" hidden>برگرداندن</button><button id="menu" data-a="menu" hidden>منو</button></header>
+<main id="app" class="w"><p class="dim">در حال چیدن کارت‌ها…</p></main>
+<dialog id="dlg"><div></div></dialog><div id="toast" role="status" hidden></div>
+<script src="fx.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),F=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+
+/* ---------- تصویر کارت‌ها ---------- */
+const HAT='<path class="d" d="M16 84Q50 102 84 84Q76 75 70 77L66 52Q58 44 50 50Q42 44 34 52L30 77Q24 75 16 84Z"/><path class="l" d="M30 76Q50 87 70 76L69 68Q50 78 31 68Z"/>';
+const SH='M50 44L76 52Q77 86 50 102Q23 86 24 52Z';
+const ART={
+boss:HAT+'<circle class="g" cx="64" cy="74" r="4"/>',
+don:HAT+'<path class="l" d="M36 38L42 46L50 36L58 46L64 38L62 50H38Z"/>',
+godfather:'<path class="sd" d="M50 70Q46 90 54 104"/><path class="l" d="M50 40Q72 40 70 60Q66 78 50 78Q34 78 30 60Q28 40 50 40Z"/><path class="g" d="M50 48Q62 50 58 62Q50 70 42 62Q38 50 50 48Z"/><path class="d" d="M50 54Q56 57 50 63Q44 57 50 54ZM53 92Q66 80 74 88Q64 98 53 92Z"/>',
+mafia:'<path class="d" d="M18 60Q34 50 50 60Q66 50 82 60Q82 88 64 86Q55 85 50 76Q45 85 36 86Q18 88 18 60Z"/><ellipse class="l" cx="35" cy="69" rx="8" ry="4.5"/><ellipse class="l" cx="65" cy="69" rx="8" ry="4.5"/>',
+nato:'<g transform="rotate(-14 50 74)"><rect class="d" x="24" y="48" width="28" height="42" rx="4"/></g><g transform="rotate(12 50 74)"><rect class="l" x="46" y="48" width="30" height="44" rx="4"/><circle class="d" cx="61" cy="64" r="6"/><path class="d" d="M50 84Q61 66 72 84Z"/><path stroke="#c22" stroke-width="4" d="M50 54L72 86"/></g>',
+shayad:'<path class="l" d="M50 46Q24 44 26 66Q28 96 50 100Z"/><path class="d" d="M50 46Q76 44 74 66Q72 96 50 100Z"/><path class="sd" d="M32 66Q38 60 44 66M36 84Q42 90 50 88"/><path class="sl" d="M56 66Q62 72 68 66M50 88Q58 80 64 82"/>',
+gerogan:'<circle class="sl" cx="34" cy="78" r="14"/><circle class="sl" cx="66" cy="78" r="14"/><path class="sd" d="M46 70Q50 60 54 70"/><rect class="g" x="27" y="56" width="14" height="10" rx="2"/><rect class="g" x="59" y="56" width="14" height="10" rx="2"/>',
+mozakere:'<path class="sd" d="M40 58V50H60V58"/><rect class="d" x="22" y="58" width="56" height="38" rx="5"/><path class="l" d="M22 72H78V77H22Z"/><rect class="g" x="45" y="69" width="10" height="12" rx="2"/>',
+hacker:'<rect class="d" x="24" y="50" width="52" height="36" rx="4"/><path class="sl" d="M32 60L40 67L32 74M46 76H60"/><path class="l" d="M16 90H84L78 97H22Z"/>',
+yaghi:'<circle class="d" cx="46" cy="80" r="21"/><path class="d" d="M54 56L64 62L59 70L50 64Z"/><path class="sl" d="M62 58Q68 46 78 52"/><path class="g" d="M78 40L81 48L89 49L82 54L84 62L77 57L70 60L73 52L68 46L75 47Z"/><path class="sl" d="M34 76Q36 68 43 66"/>',
+saul:'<path class="d" d="M28 44H64L74 54V100H28Z"/><path class="l" d="M36 58H60V62H36ZM36 68H66V72H36ZM36 78H54V82H36Z"/><circle class="g" cx="64" cy="90" r="8"/>',
+matador:'<path class="l" d="M22 48Q26 72 50 72Q74 72 78 48Q86 66 66 78Q64 100 50 102Q36 100 34 78Q14 66 22 48Z"/><circle class="d" cx="42" cy="82" r="3"/><circle class="d" cx="58" cy="82" r="3"/><path class="sd" d="M44 94Q50 100 56 94"/>',
+lecter:'<path class="l" d="M66 40Q76 44 72 56L52 78L44 70Z"/><path class="d" d="M44 70L52 78L32 100Q24 100 24 92Z"/><path class="sl" d="M66 84V100M58 92H74"/>',
+citizen:'<path class="d" d="M50 42L82 68H74V100H26V68H18Z"/><rect class="g" x="34" y="70" width="12" height="12"/><rect class="l" x="54" y="72" width="13" height="28"/>',
+doctor:'<path class="sd" d="M40 56V48H60V56"/><rect class="l" x="22" y="56" width="56" height="42" rx="8"/><path fill="#c5362f" d="M45 63H55V72H64V82H55V91H45V82H36V72H45Z"/>',
+watson:'<path class="sl" d="M32 44V62Q32 76 45 76Q58 76 58 62V44M45 76V86Q45 100 58 100Q70 100 70 86"/><circle class="d" cx="70" cy="78" r="9"/><circle class="g" cx="70" cy="78" r="4"/>',
+detective:'<path class="sd" style="stroke-width:9" d="M60 82L76 100"/><circle class="d" cx="46" cy="66" r="22"/><circle class="l" cx="46" cy="66" r="16"/><path class="d" d="M34 66Q46 54 58 66Q46 78 34 66Z"/><circle class="g" cx="46" cy="66" r="4"/>',
+sniper:'<circle class="sl" cx="50" cy="72" r="24"/><circle class="d" cx="50" cy="72" r="15"/><path class="sl" d="M50 40V58M50 86V104M18 72H36M64 72H82"/><circle class="g" cx="50" cy="72" r="4"/>',
+bazpors:'<path class="g" opacity=".55" d="M34 66L18 100H70L56 62Z"/><path class="sd" d="M78 100L74 66L52 46"/><path class="d" d="M40 40L62 54L54 66L30 62Z"/><path class="sd" d="M64 100H86"/>',
+mohaghegh:'<rect class="sl" style="stroke-width:7" x="20" y="62" width="34" height="20" rx="10"/><rect class="sd" style="stroke-width:7" x="46" y="62" width="34" height="20" rx="10"/>',
+rouintan:'<path class="l" d="M34 44Q50 54 66 44L78 54L72 68V94Q50 106 28 94V68L22 54Z"/><path class="sd" d="M50 54V98M32 72Q42 80 50 72Q58 80 68 72"/>',
+zereh:`<path class="d" d="${SH}"/><path class="l" d="M50 52L69 58Q69 82 50 94Z"/>`,
+mohafez:`<path class="l" d="${SH}"/><path class="d" d="M50 56L55 68L68 69L58 77L61 90L50 83L39 90L42 77L32 69L45 68Z"/>`,
+reporter:'<rect class="d" x="20" y="58" width="60" height="38" rx="6"/><path class="d" d="M38 58L42 50H58L62 58Z"/><circle class="l" cx="50" cy="77" r="13"/><circle class="d" cx="50" cy="77" r="7"/><rect class="g" x="66" y="63" width="8" height="6" rx="1"/>',
+takavar:'<path class="l" d="M50 38L58 50V78H42V50Z"/><path class="d" d="M32 78H68V85H32ZM45 85H55V104H45Z"/><path class="sd" style="stroke-width:2" d="M50 46V76"/>',
+tofangdar:'<path class="d" d="M18 56H74V68H52Q50 76 42 76L38 98H22L28 70L18 66Z"/><circle class="g" cx="42" cy="64" r="6"/><path class="l" d="M74 58H84V63H74Z"/>',
+negahban:'<path class="sl" d="M40 48Q50 34 60 48"/><path class="d" d="M34 50H66V57H34ZM32 94H68V101H32Z"/><path class="l" d="M37 57H63L66 94H34Z"/><path class="g" d="M50 62Q60 76 50 88Q40 76 50 62Z"/>',
+rahnama:'<circle class="d" cx="50" cy="73" r="27"/><circle class="l" cx="50" cy="73" r="21"/><path fill="#c5362f" d="M62 57L55 78L45 68Z"/><path class="d" d="M38 89L45 68L55 78Z"/>',
+min:'<path class="sd" d="M50 48V56M28 60L35 67M72 60L65 67"/><path class="d" d="M20 90Q22 62 50 62Q78 62 80 90Z"/><rect class="l" x="16" y="88" width="68" height="9" rx="4"/><circle class="g" cx="50" cy="78" r="5"/>',
+vakil:'<path class="sd" d="M50 44V98M34 100H66M24 54H76"/><path class="l" d="M12 76H38Q34 88 25 88Q16 88 12 76ZM62 76H88Q84 88 75 88Q66 88 62 76Z"/><path class="sl" style="stroke-width:2" d="M24 54L14 76M24 54L36 76M76 54L64 76M76 54L86 76"/>',
+sarbaz:'<path class="d" d="M20 80Q18 48 50 48Q82 48 80 80Z"/><path class="l" d="M14 80H86V87H14Z"/><path class="sl" d="M32 87Q36 104 50 104Q64 104 68 87"/>',
+leon:'<path class="d" d="M26 98V60Q26 50 32 44Q38 50 38 60V98ZM44 98V60Q44 50 50 44Q56 50 56 60V98ZM62 98V60Q62 50 68 44Q74 50 74 60V98Z"/><path class="l" d="M26 74H38V98H26ZM44 74H56V98H44ZM62 74H74V98H62Z"/>',
+kane:'<path class="l" d="M22 48H72V98H22Z"/><path class="g" d="M72 58H80V92Q80 98 72 98Z"/><path class="d" d="M28 54H66V61H28ZM28 67H46V84H28ZM51 67H66V70H51ZM51 74H66V77H51ZM51 81H66V84H51ZM28 89H66V92H28Z"/>',
+constantine:'<path class="g" d="M50 34Q62 50 50 60Q38 50 50 34Z"/><rect class="l" x="41" y="60" width="18" height="34" rx="2"/><path class="d" d="M26 92H74Q72 104 50 104Q28 104 26 92Z"/>',
+nostra:'<circle class="l" cx="50" cy="68" r="25"/><path class="g" d="M32 62Q50 44 66 62Q56 58 50 68Q42 76 32 62Z"/><path class="d" d="M28 90H72L78 102H22Z"/><circle class="d" cx="58" cy="76" r="3"/>',
+x:'<path class="l" d="M50 42L58 62L80 64L63 78L68 100L50 88L32 100L37 78L20 64L42 62Z"/>'};
+const COL={m:['#e5483d','#7a1626'],c:['#2bb3b5','#0c4a5c'],i:['#f5b944','#9a4a12'],b:['#6b4a86','#2c1a3d']};let gid=0;
+
+/* ---------- چهره‌ها: هر نقش یک آدم، از تکه‌های مشترک ---------- */
+const pa=(d,c,x='')=>`<path d="${d}" fill="${c}" ${x}/>`,ln=(d,c='#23102d',w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,dk=(d,o=.17)=>pa(d,'#1b1026',`opacity="${o}"`),li=(d,o=.2)=>pa(d,'#fff',`opacity="${o}"`);
+const SK={a:['#f3c9a0','#d99f75'],b:['#e2ab7c','#bd7f52'],c:['#ecbd92','#cb9468'],d:['#f1cda8','#d2a27a'],p:['#ecd9c6','#bfa594']};
+const BODY='M8 130Q8 95 33 87L42 80Q50 88 58 80L67 87Q92 95 92 130Z';
+const TOP={
+suit:(a,b,t)=>pa(BODY,a)+dk('M50 86L58 80L67 87Q92 95 92 130H50Z')+pa('M41 81L50 120L59 81Q50 90 41 81Z',b)+(t?pa('M46.5 89H53.5L52 95L55 112L50 119L45 112L48 95Z',t):'')+pa('M41 80L28 90L35 98L31 102L50 126L46 104ZM59 80L72 90L65 98L69 102L50 126L54 104Z',a)+dk('M41 80L28 90L35 98L31 102L50 126L46 104ZM59 80L72 90L65 98L69 102L50 126L54 104Z',.32),
+bow:(a,b,t)=>TOP.suit(a,b)+pa('M50 91L40 86V97ZM50 91L60 86V97Z',t)+`<circle cx="50" cy="91" r="2.4" fill="${t}"/>`,
+coat:(a,b)=>pa(BODY,a)+dk('M50 86L58 80L67 87Q92 95 92 130H50Z')+pa('M42 80L50 100L58 80Q50 89 42 80Z',b)+pa('M41 76L26 86L32 100L50 104ZM59 76L74 86L68 100L50 104Z',a)+dk('M41 76L26 86L32 100L50 104ZM59 76L74 86L68 100L50 104Z',.24)+ln('M50 104V130','#23102d',1.5)+'<circle class="g" cx="44" cy="112" r="2"/><circle class="g" cx="56" cy="112" r="2"/>',
+tee:(a,b)=>pa(BODY,a)+dk('M50 88L58 80L67 87Q92 95 92 130H50Z')+ln('M40 83Q50 96 60 83',b,3),
+plaid:(a,b)=>pa(BODY,a)+`<g stroke="${b}" stroke-width="2.5" opacity=".6"><path d="M22 92V130M36 88V130M64 88V130M78 92V130M10 104H90M9 117H91"/></g>`+dk('M50 88L58 80L67 87Q92 95 92 130H50Z')+pa('M42 79L34 88L45 97L50 88ZM58 79L66 88L55 97L50 88Z',b)+ln('M50 90V130','#23102d',1.3),
+lab:(b,t)=>TOP.suit('#f4efe6',b,t),
+neck:(a)=>pa(BODY,a)+pa('M40 74Q50 80 60 74V87Q50 93 40 87Z',a)+li('M40 74Q50 80 60 74V79Q50 85 40 79Z',.25)+dk('M50 86L58 80L67 87Q92 95 92 130H50Z'),
+vest:(a,b)=>pa(BODY,a)+dk('M50 86L58 80L67 87Q92 95 92 130H50Z')+pa('M28 90L38 84L42 98H58L62 84L72 90V130H28Z',b)+dk('M32 106H46V118H32ZM54 106H68V118H54Z',.35)+li('M32 106H46V109H32ZM54 106H68V109H54Z',.18),
+hood:(a)=>pa(BODY,a)+dk('M50 86L58 80L67 87Q92 95 92 130H50Z')+ln('M43 90V106M57 90V104','#fdeac8',2),
+armor:()=>pa(BODY,'#c9cdd6')+dk('M50 86L58 80L67 87Q92 95 92 130H50Z',.25)+pa('M8 112Q8 92 30 88Q38 100 28 112ZM92 112Q92 92 70 88Q62 100 72 112Z','#e8ebf0')+ln('M38 86Q50 100 62 86M50 97V130M34 112Q42 118 50 112Q58 118 66 112','#5b6275',2.4)+'<circle class="g" cx="22" cy="100" r="2.4"/><circle class="g" cx="78" cy="100" r="2.4"/>',
+robe:(a,b)=>pa(BODY,a)+dk('M50 86L58 80L67 87Q92 95 92 130H50Z')+pa('M40 80L50 130H42L30 88ZM60 80L50 130H58L70 88Z',b),
+uni:(a,b)=>pa(BODY,a)+dk('M50 86L58 80L67 87Q92 95 92 130H50Z')+pa('M42 79L35 88L47 94L50 88ZM58 79L65 88L53 94L50 88Z',b)+pa('M16 95L31 88L33 93L18 100ZM84 95L69 88L67 93L82 100Z','#e0b06a')+ln('M50 92V130','#23102d',1.3)+'<circle class="g" cx="50" cy="101" r="1.8"/><circle class="g" cx="50" cy="111" r="1.8"/>'};
+const HB={long:h=>pa('M30 46Q27 19 50 19Q73 19 70 46L76 90Q62 97 50 90Q38 97 24 90Z',h)+dk('M50 19Q73 19 70 46L76 90Q62 97 50 90Z'),bob:h=>pa('M31 44Q28 19 50 19Q72 19 69 44L73 70Q50 80 27 70Z',h),bun:h=>`<circle cx="50" cy="17" r="9" fill="${h}"/>`,pony:h=>pa('M60 24Q84 22 80 52Q80 66 86 76Q70 76 70 56Q70 40 60 34Z',h)};
+const HF={
+short:h=>pa('M33 47Q29 23 50 23Q71 23 67 47L64 38Q56 34 50 35Q42 34 36 38Z',h),
+side:h=>pa('M33 48Q28 21 52 21Q73 23 67 48L64 40Q60 36 44 32Q40 38 36 40Z',h)+li('M38 27Q48 21 60 27Q48 25 40 31Z'),
+slick:h=>pa('M33 46Q30 21 50 21Q70 21 67 46Q64 34 50 30Q36 34 33 46Z',h)+ln('M42 25Q40 28 39 32M50 23V29M58 25Q60 28 61 32','#ffffff44',1.4),
+quiff:h=>pa('M33 46Q27 30 35 24Q43 10 63 16Q73 24 67 46L64 37Q54 35 48 30Q40 36 36 38Z',h)+li('M38 26Q46 15 60 19Q48 19 42 29Z'),
+curly:h=>[[34,40,5],[33,32,6],[38,25,7],[46,21,7],[55,21,7],[63,26,7],[67,33,6],[66,41,5],[44,29,6],[56,29,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${h}"/>`).join(''),
+bald:h=>pa('M34 53Q29 38 35 31Q35 42 37 51ZM66 53Q71 38 65 31Q65 42 63 51Z',h)+li('M42 31Q48 28 54 30Q47 31 43 35Z',.4),
+fringe:h=>pa('M33 50Q29 21 50 21Q71 21 67 50L65 42Q50 38 35 42Z',h)+li('M40 28Q50 23 60 28Q50 27 41 32Z'),
+part:h=>pa('M34 52Q29 22 50 22Q71 22 66 52Q65 38 46 31Q38 38 34 52Z',h)+li('M52 25Q62 27 65 38Q59 30 50 28Z'),
+buzz:h=>pa('M33.5 45Q32 26 50 26Q68 26 66.5 45Q63 35 50 34Q37 35 33.5 45Z',h,'opacity=".8"'),
+none:()=>''};
+const brim=(c,b,x='')=>pa('M36 35Q35 13 44 13Q50 18 56 13Q65 13 64 35Z',c)+pa('M36 28Q50 33 64 28V35Q50 39 36 35Z',b)+pa('M20 36Q50 26 80 36Q75 44 50 41Q25 44 20 36Z',c)+dk('M50 16L56 13Q65 13 64 35L80 36Q75 44 50 41Z',.22)+x;
+const HAT2={
+fedora:brim,cap:c=>pa('M31 37Q30 17 52 18Q72 19 69 37Q50 31 31 37Z',c)+pa('M27 41Q30 34 48 33Q62 33 69 37Q50 37 40 43Q32 45 27 41Z',c)+dk('M27 41Q30 34 48 33Q62 33 69 37Q50 37 40 43Q32 45 27 41Z',.35),
+beret:(c,b)=>pa('M30 37Q22 20 46 16Q76 12 77 30Q76 38 67 36Q50 31 30 37Z',c)+li('M36 24Q48 16 64 20Q48 20 38 28Z',.15)+pa('M36 26L42 23L44 31L38 33Z',b),
+helmet:(c,b)=>pa('M29 43Q26 14 50 14Q74 14 71 43Q50 35 29 43Z',c)+dk('M50 14Q74 14 71 43Q60 38 50 38Z')+ln('M28 43Q50 34 72 43',b,3.5)+ln('M33 46Q33 66 50 76Q67 66 67 46',b,1.6),
+top:(c,b)=>pa('M36 34L34 6H66L64 34Z',c)+pa('M36 27H64V34H36Z',b)+pa('M24 35Q50 28 76 35Q70 42 50 39Q30 42 24 35Z',c)+dk('M50 6H66L64 32L76 35Q70 42 50 39Z'),
+bowler:(c,b)=>pa('M34 35Q33 13 50 13Q67 13 66 35Z',c)+pa('M34 28Q50 33 66 28V35Q50 39 34 35Z',b)+pa('M25 36Q28 40 50 37Q72 40 75 34Q76 43 50 42Q24 43 25 36Z',c)+li('M40 20Q46 15 52 17Q44 19 42 26Z'),
+montera:c=>pa('M32 38Q22 33 26 26Q34 27 38 20Q50 15 62 20Q66 27 74 26Q78 33 68 38Q50 31 32 38Z',c)+'<circle class="d" cx="27" cy="29" r="6"/><circle class="d" cx="73" cy="29" r="6"/>',
+turban:(c,b)=>pa('M29 41Q22 14 50 12Q78 14 71 41Q50 30 29 41Z',c)+ln('M32 36Q48 18 70 22M29 28Q42 14 60 14M44 34Q60 28 71 34',b,2.4)+'<circle class="g" cx="50" cy="28" r="4"/><circle fill="#d63b3b" cx="50" cy="28" r="2.2"/>',
+hood:c=>pa('M50 12Q23 14 24 52Q25 76 35 88H65Q75 76 76 52Q77 14 50 12ZM50 26Q66 27 66 47Q66 66 50 74Q34 66 34 47Q34 27 50 26Z',c,'fill-rule="evenodd"')+dk('M50 26Q66 27 66 47Q66 66 50 74Q55 60 56 48Q56 34 50 26Z',.25),
+scrub:c=>pa('M32.5 42Q29 19 50 19Q71 19 67.5 42Q50 34 32.5 42Z',c)+li('M38 28Q48 20 58 24Q46 24 40 34Z',.3),
+knight:()=>pa('M31 48Q27 16 50 16Q73 16 69 48L66 62L61 58L62 44Q50 38 38 44L39 58L34 62Z','#d6dae2')+pa('M47.5 34H52.5V57L50 60L47.5 57Z','#eef0f5')+pa('M50 18Q42 4 58 2Q76 4 78 20Q66 12 50 18Z','#d63b3b')+dk('M50 16Q73 16 69 48L66 62L61 58L62 44Q56 41 50 40Z'),
+band:c=>pa('M33 39Q50 32 67 39V44Q50 37 33 44Z',c)+pa('M66 40L79 36L76 43L81 49L66 44Z',c)};
+const FH={
+thin:h=>ln('M42 62Q46 59.5 50 61Q54 59.5 58 62',h,1.8),thick:h=>pa('M39 65Q42 58 50 60Q58 58 61 65Q55 63 50 63.5Q45 63 39 65Z',h),
+curl:h=>ln('M50 61Q42 60 39 65Q35 66 35 62M50 61Q58 60 61 65Q65 66 65 62',h,2.4),
+full:h=>pa('M34 50Q38 60 43 60Q50 57 57 60Q62 60 66 50L65 62Q62 79 50 81Q38 79 35 62ZM45 65Q50 69 55 65Q50 63 45 65Z',h,'fill-rule="evenodd"'),
+long:h=>pa('M34 50Q38 60 43 60Q50 57 57 60Q62 60 66 50L66 66Q62 92 50 104Q38 92 34 66ZM45 65Q50 69 55 65Q50 63 45 65Z',h,'fill-rule="evenodd"')+dk('M57 60Q62 60 66 50L66 66Q62 92 50 104Q58 80 57 60Z',.15),
+goat:h=>pa('M45 69Q50 67 55 69Q54 78 50 80Q46 78 45 69Z',h)+FH.thin(h),stub:()=>dk('M35 54Q42 62 50 60Q58 62 65 54Q64 68 50 74Q36 68 35 54Z',.2),none:()=>''};
+const MO={smile:'M43 65Q50 71 57 65',smirk:'M44 66Q52 69 58 63',flat:'M44 66H56',frown:'M44 68Q50 64 56 68'};
+/* ابزار در دست */
+const held=(id,sk,x=72,y=98,s=.46,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s}) translate(-50 -72)">${ART[id]}</g>`+hand(sk,x,y+11);
+const hand=(sk,x,y)=>[-6,-2,2,6].map((d,i)=>`<rect x="${x+d-2}" y="${y-3+(i%3?0:1)}" width="4" height="9" rx="2" fill="${SK[sk][i>1?1:0]}"/>`).join('');
+const RIFLE='<g transform="rotate(-32 50 104)"><path fill="#a4662f" d="M4 101L30 100L56 101V107L34 108L28 116L23 109L4 114Z"/><rect class="d" x="30" y="99" width="28" height="4"/><rect class="d" x="56" y="101" width="40" height="3.4"/><rect class="d" x="93" y="99.500" width="6" height="6" rx="1"/><rect class="d" x="32" y="90" width="28" height="6.500" rx="3"/><rect class="l" x="58" y="89" width="3.500" height="8.500" rx="1"/><path class="d" d="M38 96H41V100H38ZM51 96H54V100H51Z"/></g>'+hand('c',34,110)+hand('c',64,93);
+const SCOPE=ln('M34 84Q28 100 40 108M66 84Q72 98 62 108','#3b4254',3)+'<circle fill="#c9cdd6" stroke="#3b4254" stroke-width="2" cx="40" cy="110" r="5"/>';
+/* k پوست، f زن، h مو، hb پشت مو، c رنگ مو، e ابرو (+ خشمگین)، m دهان، b ریش، w لباس، H کلاه، x افزوده روی صورت، bg پشت، p ابزار */
+const PO={
+boss:{k:'b',h:'bald',c:'#4b4550',e:4,m:'frown',b:'thick',w:['suit','#2d2a38','#f4efe6','#c42f2f'],H:['fedora','#201c2b','#c42f2f'],x:ln('M61 47L64 57','#a3583c',1.6)+ln('M56 67L70 71','#6b3e1f',4)+'<circle fill="#ff8a3c" cx="71" cy="71.4" r="2.3"/>'+ln('M74 67Q78 61 74 55Q71 50 76 44','#ffffff66',2),p:'<circle fill="#d63b3b" cx="30" cy="100" r="4"/><circle fill="#8f1d25" cx="31" cy="101" r="2"/>'},
+don:{k:'a',h:'slick',c:'#d9d5dc',e:3,m:'smirk',b:'goat',w:['suit','#6d1f33','#1e1826','#e0b06a'],x:ln('M36 86Q50 112 64 86','#e0b06a',2.4)+'<circle class="g" cx="50" cy="101" r="4"/>'},
+godfather:{k:'b',h:'recede',c:'#8d8792',e:2,m:'flat',b:'full',w:['bow','#1f1b28','#f4efe6','#b02330'],p:p=>held('boss','b',72,101,.4,-8)},
+mafia:{k:'b',h:'short',c:'#2b1d1a',e:4,m:'smirk',b:'stub',w:['coat','#5d3a2b','#c9b38a'],H:['cap','#6e6a62'],x:pa('M46 53L55 51V54.5L46 56.5Z','#f4e3cf')+ln('M55 65L66 61','#e8cf9a',1.6)},
+nato:{k:'c',h:'slick',c:'#15101c',e:4,m:'smirk',b:'goat',w:['neck','#3d3348'],x:pa('M37 46Q43 44 49 47Q49 55 43 56Q37 54 37 46Z','#17111f')+ln('M35 41L66 52','#17111f',1.6),p:p=>held('nato','c',72,97,.52)},
+shayad:{k:'a',h:'side',c:'#3a2416',e:-2,m:'smile',b:'curl',w:['bow','#6b2a7a','#f4efe6','#f0b03a'],H:['top','#4a1d57','#f0b03a'],x:'<circle fill="none" stroke="#f0b03a" stroke-width="1.6" cx="57" cy="50" r="5.6"/>'+ln('M62 53L66 74','#f0b03a',1),p:p=>held('shayad','a',28,98,.46,-10)},
+gerogan:{k:'p',h:'none',c:'#222',e:5,m:'none',w:['neck','#23262f'],x:pa('M33 45Q31 24 50 24Q69 24 67 45L65 60Q62 74 50 78Q38 74 35 60ZM36 46Q43 42 48 48Q46 55 40 54Q36 52 36 46ZM64 46Q57 42 52 48Q54 55 60 54Q64 52 64 46ZM44 65Q50 61 56 65Q50 69 44 65Z','#30343f','fill-rule="evenodd"')+dk('M50 24Q69 24 67 45L65 60Q62 74 50 78Z'),p:p=>held('gerogan','p',72,97,.5)},
+mozakere:{k:'c',h:'side',c:'#1d1512',e:0,m:'smile',w:['suit','#34507a','#f4efe6','#2bb3b5'],x:gl('#e0b06a'),p:p=>held('mozakere','c',28,101,.5)},
+hacker:{k:'a',h:'fringe',c:'#2aa96b',e:2,m:'smirk',w:['hood','#2a2e3b'],H:['hood','#343a4a'],x:'<rect x="36" y="46" width="12" height="8" rx="2" fill="#8dffc0" opacity=".75"/><rect x="52" y="46" width="12" height="8" rx="2" fill="#8dffc0" opacity=".75"/>'+ln('M48 49H52M36 48L34 47M64 48L66 47','#17111f',1.6),p:'<g transform="translate(50 104) scale(.8) translate(-50 -72)">'+ART.hacker+'</g>'},
+yaghi:{k:'b',f:1,h:'mohawk',c:'#ff6a2b',e:5,m:'smirk',w:['coat','#26222e','#8f1d25'],x:ln('M37 57L45 59','#d63b3b',2)+'<circle class="l" cx="34" cy="60" r="1.6"/>',p:p=>held('yaghi','b',72,97,.52)},
+saul:{k:'a',h:'quiff',c:'#c98a2e',e:-1,m:'grin',b:'thin',w:['suit','#e07a2f','#fbe07a','#5b2a86'],p:p=>held('saul','a',74,100,.42,8)},
+matador:{k:'c',h:'short',c:'#15101c',e:3,m:'flat',w:['bow','#c42f2f','#f4efe6','#17111f'],H:['montera','#17111f'],x:pa('M34 50L37 50V60L34 56ZM66 50L63 50V60L66 56Z','#15101c')+ln('M18 98Q24 92 30 96M82 98Q76 92 70 96M20 108Q26 102 32 106M80 108Q74 102 68 106','#f0b03a',2.2)},
+lecter:{k:'p',h:'none',c:'#555',e:4,m:'none',w:['uni','#6f8f86','#58776e'],H:['scrub','#7fa69b'],x:pa('M35 56Q50 52 65 56L63 68Q56 76 50 76Q44 76 37 68Z','#dfeae6')+ln('M39 62H61M40 67H60','#a9c2ba',1.2)+ln('M35 57L33 50M65 57L67 50','#dfeae6',1.3),p:p=>held('lecter','p',72,95,.5)},
+citizen:{k:'b',h:'bald',c:'#5a4032',e:-3,m:'smile',b:'thick',w:['plaid','#4f8fc9','#f1e6cf'],x:gl('#5a3a24'),p:'<path fill="#fff" opacity=".45" d="M64 86H80L78 95Q79 99 80 105H64Q65 99 66 95Z"/><path fill="#b5481c" d="M65.5 91H78.5L77.6 95Q78.6 99 79.4 104H64.6Q65.4 99 66.4 95Z"/><ellipse class="l" cx="72" cy="106" rx="12" ry="2.6"/>'+ln('M69 83Q67 79 70 76M75 83Q73 79 76 75','#ffffff88',1.6)},
+doctor:{k:'d',f:1,h:'curly',c:'#2a1a18',e:-2,m:'smile',w:['lab','#2bb3b5'],x:'',p:SCOPE},
+watson:{k:'a',h:'side',c:'#a05a2c',e:0,m:'smile',b:'thick',w:['suit','#7a5a3a','#f4efe6','#2f6b5a'],H:['bowler','#4a3526','#2f6b5a'],p:p=>held('doctor','a',74,101,.42)},
+detective:{k:'b',f:1,h:'part',hb:'bob',c:'#3a1f1a',e:1,m:'smirk',w:['coat','#b98a55','#2b2436'],H:['fedora','#9a6f40','#3a2a20'],p:p=>held('detective','b',72,92,.55)},
+sniper:{k:'c',h:'none',c:'#222',e:4,m:'flat',b:'stub',p:RIFLE,w:['vest','#6d7a45','#454f2c'],H:['fedora','#5d6a3a','#3d4626'],x:pa('M36 56L47 54V57L36 59ZM64 56L53 54V57L64 59Z','#3d4626')+dk('M37 45H49V48H37Z',.3)},
+bazpors:{k:'a',h:'slick',c:'#6a6470',e:4,m:'frown',w:['uni','#3a4f7a','#2c3c5e'],x:gl('#23102d'),p:p=>held('bazpors','a',24,98,.55)},
+mohaghegh:{k:'c',f:1,h:'part',hb:'bun',c:'#2a1a18',e:0,m:'smile',w:['tee','#d9793a','#fdeac8'],x:gl('#d63b3b'),p:p=>held('mohaghegh','c',72,99,.52,-18)+held('kane','c',28,101,.36,-6)},
+rouintan:{k:'c',h:'none',c:'#3a2416',e:3,m:'flat',b:'full',w:['armor'],H:['knight']},
+zereh:{k:'d',h:'buzz',c:'#1d1512',e:2,m:'flat',b:'goat',w:['vest','#40566b','#26313f'],p:p=>held('zereh','d',30,101,.55)},
+reporter:{k:'a',f:1,h:'fringe',hb:'long',c:'#8f3f1f',e:-2,m:'smile',w:['coat','#d6a53a','#f4efe6'],p:p=>held('reporter','a',50,104,.5)+hand('a',36,108)},
+takavar:{k:'c',h:'buzz',c:'#1d1512',e:4,m:'flat',b:'stub',w:['vest','#55663c','#2f3a24'],H:['beret','#8f1d25','#e0b06a'],x:pa('M36 55L48 53V55.5L36 58ZM36 60L46 58.5V61L36 63Z','#2f3a24'),p:p=>held('takavar','c',73,92,.5,12)},
+tofangdar:{k:'b',h:'curly',c:'#5a3418',e:1,m:'smirk',b:'curl',w:['coat','#7a4a26','#f1e6cf'],H:['fedora','#a8743c','#4a2c16'],p:p=>held('tofangdar','b',70,97,.5)},
+negahban:{k:'b',h:'recede',c:'#e8e2dc',e:0,m:'flat',b:'full',w:['uni','#2f5a6b','#23434f'],H:['cap','#23434f'],p:p=>held('negahban','b',72,94,.52)},
+rahnama:{k:'d',f:1,h:'part',hb:'pony',c:'#1d1512',e:-1,m:'smile',w:['coat','#5e8a5a','#f0b03a'],H:['band','#f0b03a'],p:p=>held('rahnama','d',72,97,.48)},
+min:{k:'a',h:'short',c:'#7a4a26',e:1,m:'flat',b:'stub',w:['vest','#8a7b52','#5d5236'],H:['helmet','#7d7148','#4d452c'],x:'',p:p=>held('min','a',72,99,.48)},
+mohafez:{k:'d',h:'bald',c:'#2a1a18',e:3,m:'flat',w:['suit','#24222e','#f4efe6','#17111f'],x:pa('M36 46H48.5L47 54Q42 57 38 54ZM51.500 46H64L62 54Q58 57 53 54Z','#120c18')+ln('M36 47H64','#120c18',2)+ln('M66 54Q70 62 66 72Q63 78 66 84','#f4efe6',1.3),p:p=>held('mohafez','d',28,102,.44)},
+vakil:{k:'a',f:1,h:'part',hb:'bun',c:'#17111f',e:1,m:'flat',w:['robe','#231d30','#f4efe6'],p:p=>held('vakil','a',73,93,.5)},
+sarbaz:{k:'b',h:'none',c:'#222',e:-2,m:'smile',w:['uni','#6d7a45','#535e33'],H:['helmet','#5d6a3a','#2f3a24'],p:'<path class="g" d="M66 94V82Q66 74 71 70Q76 74 76 82V94Z"/><path fill="#b5481c" d="M66 82Q66 74 71 70Q76 74 76 82Z"/>'+hand('b',71,98)},
+leon:{k:'p',h:'fringe',c:'#c9c2cc',e:4,m:'flat',b:'stub',w:['coat','#1f2430','#59606f'],x:ln('M40 42L43 58','#a3583c',1.6),p:p=>held('tofangdar','p',72,96,.46,-30)},
+kane:{k:'b',h:'side',c:'#3a2416',e:1,m:'smirk',b:'thin',w:['suit','#8a7b9a','#f4efe6','#2bb3b5'],p:p=>held('kane','b',72,99,.5,6)},
+constantine:{k:'p',h:'recede',c:'#f0ebe4',e:-2,m:'flat',b:'long',w:['robe','#7a1f33','#e0b06a'],p:p=>held('constantine','p',76,95,.46)},
+nostra:{k:'c',h:'none',c:'#d9d5dc',e:2,m:'smirk',b:'long',w:['robe','#3b2a78','#2bb3b5'],H:['turban','#5a3fb0','#8f78e0'],p:p=>held('nostra','c',74,99,.46)}};
+function gl(c){return `<g fill="#ffffff33" stroke="${c}" stroke-width="1.7"><rect x="36.500" y="45" width="12" height="10" rx="4"/><rect x="51.500" y="45" width="12" height="10" rx="4"/><path fill="none" d="M48.500 49Q50 47.500 51.500 49"/></g>`}
+HF.recede=h=>HF.bald(h)+pa('M37 34Q36 23 50 23Q64 23 63 34Q56 28 50 29Q44 28 37 34Z',h);
+HF.mohawk=h=>dk('M33.500 45Q32 26 50 26Q68 26 66.500 45Q63 35 50 34Q37 35 33.500 45Z',.35)+pa('M42 36L38 14L45 20L48 6L52 18L60 8L58 20L64 18L58 36Q50 31 42 36Z',h);
+function face(o){const[a,b]=SK[o.k],E1=o.e||0,f=o.f;
+ const head=f?'M34.500 44Q34 27 50 27Q66 27 65.500 44L64 56Q60 68 50 73Q40 68 36 56Z':'M34 44Q33 27 50 27Q67 27 66 44L65 58Q62 70 50 74Q38 70 35 58Z';
+ const eye=x=>`<ellipse cx="${x}" cy="50" rx="3.900" ry="${E1>3?2.1:2.8}" fill="#fff"/><circle cx="${x}" cy="50.200" r="2" fill="#2b1a22"/><circle cx="${x-.7}" cy="49.400" r=".6" fill="#fff"/>`;
+ return `<g transform="translate(0 3)">${o.bg||''}${o.hb?HB[o.hb](o.c):''}${pa('M42 62H58V82Q50 90 42 82Z',b)}${TOP[o.w[0]](...o.w.slice(1))}<ellipse cx="33.500" cy="52" rx="3" ry="4.500" fill="${a}"/><ellipse cx="66.500" cy="52" rx="3" ry="4.500" fill="${b}"/>${pa(head,a)}${pa('M52 27Q67 27 66 44L64.500 57Q61 69 50 73.500Q58 62 57 48Q58 36 52 27Z',b,'opacity=".55"')}${eye(43)}${eye(57)}${ln(f?'M38.500 49.500Q43 45.500 47.500 49M52.500 49Q57 45.500 61.500 49.500M38.500 49.500L36.800 48M61.500 49.500L63.200 48':'M39 49Q43 46.500 47 49M53 49Q57 46.500 61 49','#2b1a22',f?1.6:1.2)}${ln(`M38 ${44-E1*.5}L47 ${43.5+E1*.6}M62 ${44-E1*.5}L53 ${43.5+E1*.6}`,o.h=='none'||o.c=='#2aa96b'?'#3a2a28':o.c,f?1.7:2.6)}${ln('M50 51L48 58.500Q50 60.500 52.500 58.500',b,1.7)}${o.m=='none'?'':o.m=='grin'?pa('M42.500 64Q50 67 57.500 64Q55 72 50 72Q45 72 42.500 64Z','#fff')+ln('M42.500 64Q50 67 57.500 64','#7a2c2c',1.4):f?pa(o.m=='flat'?'M45 66Q48 64 50 65Q52 64 55 66Q50 69 45 66Z':'M44 65Q48 64 50 65Q52 64 56 64.500Q51 70.500 44 65Z','#b8383f'):ln(MO[o.m],'#6e2b28',1.9)}${FH[o.b||'none'](o.c)}${HF[o.h](o.c)}${o.x||''}${o.H?HAT2[o.H[0]](...o.H.slice(1)):''}${typeof o.p=='function'?o.p():o.p||''}</g>`}
+/* نقش‌های ساخته کاربر: چهره ثابت از روی شناسه */
+const auto=id=>{let h=7;for(const c of id)h=(h*31+c.charCodeAt())>>>0;const q=(a,n)=>a[(h>>n)%a.length],s=role(id).s;return{k:q(['a','b','c','d'],1),f:h&1,h:h&1?q(['part','fringe','curly'],4):q(['short','side','quiff','curly'],4),hb:h&1?q(['bob','long','bun'],6):'',c:q(['#2b1d1a','#7a4a26','#a05a2c','#8d8792'],8),e:s=='m'?4:-1,m:s=='m'?'smirk':'smile',b:h&1?'':q(['none','thick','stub','full'],10),w:[q(['coat','tee','suit'],12),...(s=='m'?['#5a2030','#e0b06a']:s=='i'?['#8a5a1a','#fdeac8']:['#2f5a6b','#fdeac8'])]}};
+/* ---------- دنیای هر سناریو: قاب، رنگ، صحنه و آدم‌ها ---------- */
+const TN={bazpors:'noir',takavar:'ops',mozakere:'disco',namayande:'cyber',godfather:'italy',classic:'old',russian:'snow'};
+const th=()=>TN[(S.G?base():S.sc in SC?S.sc:S.my[S.sc]?.base)]||'noir';
+const W=(d,o)=>pa(d,'#fff',`opacity="${o}"`),K=(d,o)=>pa(d,'#1b1026',`opacity="${o}"`),dots=(a,r,o)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${o}"/>`).join('');
+const FR={
+noir:{n:'نوآر شهری',o:'M4 122V50Q4 28 50 1Q96 28 96 50V122Z',i:'M8 122V51Q8 31 50 6Q92 31 92 51V122Z',f:()=>'#fdeac8',c:COL,bg:()=>W('M8 122V51Q8 31 50 6V122Z',.13)+K('M8 122V108H20V100H30V110H44V104H58V112H70V98H80V106H92V122Z',.35)},
+ops:{n:'عملیات شبانه',o:'M13 1H87L97 12V110L87 121H13L3 110V12Z',i:'M15 5H85L93 14V108L85 117H15L7 108V14Z',f:()=>'#d8d2a8',c:{m:['#c9653a','#431410'],c:['#93b06c','#1f3a2c'],i:['#e0b04a','#5a3a12'],b:['#6d7a4a','#26301f']},bg:()=>W('M8 120L20 5H34ZM92 120L66 5H80Z',.14)+K('M5 104L26 68L42 90L62 58L95 100V122H5Z',.28)+K('M5 114L24 94L48 108L74 86L95 106V122H5Z',.3)+K('M66 22H84V23.500H66ZM69 26Q75 22 81 26L90 27V29L80 30Q72 32 69 26Z',.55)},
+disco:{n:'دهه هفتاد',o:'M20 1H80Q97 1 97 18V104Q97 121 80 121H20Q3 121 3 104V18Q3 1 20 1Z',i:'M21 6H79Q92 6 92 19V103Q92 116 79 116H21Q8 116 8 103V19Q8 6 21 6Z',f:()=>'#ffe2a0',c:{m:['#ff6b6b','#8a1d5a'],c:['#45cfc0','#1f5a96'],i:['#ffc04a','#c4572e'],b:['#ff8a3c','#8a1d5a']},bg:()=>Array.from({length:9},(_,i)=>`<path fill="#ffe2a0" opacity=".22" d="M50 58L40 -40H60Z" transform="rotate(${i*40} 50 58)"/>`).join('')+'<circle cx="50" cy="50" r="38" fill="none" stroke="#ffe2a0" stroke-width="3" opacity=".5"/>'},
+cyber:{n:'شهر نئون ۲۰۹۹',o:'M3 1H76L97 21V121H24L3 101Z',i:'M7 5H74.500L93 22.500V117H25.500L7 99.500Z',f:s=>({m:'#ff5fa2',c:'#5ff2ff',i:'#ffe25f',b:'#b98aff'})[s],c:{m:['#b01f78','#1d0733'],c:['#1b7fd6','#0a1240'],i:['#d99a1f','#4a1440'],b:['#5a2fb0','#150a30']},bg:s=>{const c=FR.cyber.f(s);return `<g fill="#0a0620" opacity=".6"><path d="M7 60H20V122H7ZM22 40H34V122H22ZM68 34H78V122H68ZM80 52H93V122H80Z"/></g><g fill="${c}" opacity=".75"><path d="M10 66H12V69H10ZM15 74H17V77H15ZM25 47H27V50H25ZM30 56H32V59H30ZM25 66H27V69H25ZM71 41H73V44H71ZM74 52H76V55H74ZM71 64H73V67H71ZM84 58H86V61H84ZM88 70H90V73H88Z"/></g><path stroke="${c}" stroke-width="1" opacity=".5" fill="none" d="M7 100H93M7 107H93M7 116H93M50 96L30 122M50 96L70 122M50 96L8 118M50 96L92 118"/>`}},
+italy:{n:'ایتالیای قدیم',o:'M50 1C88 1 97 18 97 61C97 104 88 121 50 121C12 121 3 104 3 61C3 18 12 1 50 1Z',i:'M50 7C84 7 91 22 91 61C91 100 84 115 50 115C16 115 9 100 9 61C9 22 16 7 50 7Z',f:()=>'#d9b266',c:{m:['#c46a48','#4a1713'],c:['#a9c9b4','#3a6468'],i:['#ecc66a','#7a4a16'],b:['#7a4a3a','#2f1618']},bg:()=>`<circle cx="26" cy="36" r="10" fill="#fff1c8" opacity=".6"/>`+K('M5 92Q24 72 48 88Q70 70 96 86V122H5Z',.22)+K('M16 92Q12 70 18 54Q24 70 20 92ZM80 88Q75 64 82 46Q89 64 84 88ZM70 88Q67 74 71 62Q75 74 73 88Z',.45)+'<path fill="none" stroke="#8a6a2e" stroke-width="1" d="M50 4C86 4 94 20 94 61C94 102 86 118 50 118C14 118 6 102 6 61C6 20 14 4 50 4Z"/>'},
+old:{n:'تهران قدیم',o:'M4 122V48Q4 39 11 36Q12 24 25 21Q30 9 42 9L50 0L58 9Q70 9 75 21Q88 24 89 36Q96 39 96 48V122Z',i:'M8 122V50Q8 42 15 39Q16 28 28 25Q33 13 44 13L50 6L56 13Q67 13 72 25Q84 28 85 39Q92 42 92 50V122Z',f:()=>'#f2d48a',c:{m:['#d0485a','#5a1030'],c:['#27b0c8','#173f82'],i:['#f0b84a','#8a3f1a'],b:['#1f8fb0','#1a2f6a']},bg:()=>{let g='';for(let y=0;y<7;y++)for(let x=0;x<6;x++)g+=`<path d="M${10+x*16+(y%2)*8} ${10+y*16}l3 3h4v4l3 3l-3 3v4h-4l-3 3l-3-3h-4v-4l-3-3l3-3v-4h4z" transform="translate(-4 -4)"/>`;return `<g fill="none" stroke="#fff" stroke-width=".7" opacity=".3">${g}</g>`+K('M8 122V98H18V88H20V80H27V88H29V98H40Q40 84 50 78Q60 84 60 98H72V84H75V76H83V84H86V98H92V122Z',.3)}},
+snow:{n:'جنگل برفی',o:'M4 122V48A46 46 0 0 1 96 48V122Z',i:'M8.500 122V48A41.500 41.500 0 0 1 91.500 48V122Z',f:()=>'#f4f8ff',c:{m:['#e06a62','#5b1a3a'],c:['#a6dcef','#2f6aa0'],i:['#f5cf6a','#a05a2c'],b:['#5a7fc0','#1f2a5a']},bg:()=>K('M8 100L18 72L28 100ZM72 98L83 64L94 98Z',.35)+W('M14 83L18 72L22 83L18 80ZM79 77L83 64L87 77L83 74Z',.85)+W('M8 104Q28 92 50 102Q72 92 92 102V122H8Z',.8)+dots([[20,40],[30,22],[70,20],[82,42],[14,58],[76,54],[88,60],[24,62],[50,12]],1.7,.9)}};
+const arch=(side,inner,t=th())=>{const g='g'+gid++,q=FR[t],[a,b]=q.c[side]||COL[side];return `<svg viewBox="0 0 100 122" aria-hidden="true"><defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="${g}c"><path d="${q.i}"/></clipPath></defs><path fill="${q.f(side)}" d="${q.o}"/><g clip-path="url(#${g}c)"><path fill="url(#${g})" d="M0 0H100V122H0Z"/>${q.bg(side)}${inner}</g></svg>`};
+/* لباس، کلاه و لوازم تازه */
+const SHD='M50 86L58 80L67 87Q92 95 92 130H50Z';
+Object.assign(TOP,{
+wide:(a,b)=>pa(BODY,a)+dk(SHD)+pa('M42 80L50 108L58 80Q50 90 42 80Z',b,'opacity=".9"')+pa('M42 77L22 90L38 104L50 104ZM58 77L78 90L62 104L50 104Z',b)+dk('M58 77L78 90L62 104L50 104Z',.15)+ln('M43 86Q50 104 57 86','#f0b03a',2)+'<circle class="g" cx="50" cy="96" r="3"/>',
+jack:(a,n)=>pa(BODY,a)+dk(SHD,.3)+pa('M38 74L42 90L50 96L58 90L62 74L66 88L56 104H44L34 88Z',a)+li('M38 74L42 90L50 96L44 104L34 88Z',.12)+ln('M38 75L43 90L50 97L57 90L62 75M50 97V130M14 104Q22 94 32 93M86 104Q78 94 68 93',n,1.8)+ln('M22 112H36M64 112H78',n,1.2),
+fur:(a,b)=>pa(BODY,a)+dk(SHD)+[[30,88],[37,94],[44,99],[50,102],[56,99],[63,94],[70,88],[25,95],[75,95],[34,101],[66,101]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="7" fill="${b}"/>`).join('')+li('M24 90Q34 84 46 98Q34 92 24 96Z',.25)});
+const HAT3={
+nvg:c=>HAT2.helmet(c,'#17111f')+'<rect x="37" y="24" width="11" height="9" rx="3" fill="#17111f"/><rect x="52" y="24" width="11" height="9" rx="3" fill="#17111f"/><circle cx="42.500" cy="28.500" r="3" fill="#8dffa0"/><circle cx="57.500" cy="28.500" r="3" fill="#8dffa0"/>',
+kolah:c=>pa('M34.500 39L37 11Q50 7 63 11L65.500 39Q50 33 34.500 39Z',c)+li('M38 13Q42 11 46 10.500L45 34L36 37Z',.16)+dk('M52 9Q58 9 63 11L65.500 39Q58 35 52 35Z'),
+felt:c=>pa('M34 39Q32 16 50 15Q68 16 66 39Q50 33 34 39Z',c)+dk('M50 15Q68 16 66 39Q58 35 50 35Z',.14)+ln('M35 35Q50 29 65 35','#00000033',2),
+scarf:(c,b)=>pa('M50 17Q27 17 27 48Q27 66 33 78Q22 88 20 108H80Q78 88 67 78Q73 66 73 48Q73 17 50 17ZM50 31Q64 32 64.500 48Q64 63 50 73Q36 63 35.500 48Q36 32 50 31Z',c,'fill-rule="evenodd"')+dk('M50 17Q73 17 73 48Q73 66 67 78Q78 88 80 108H54Q56 88 50 73Q64 63 64.500 48Q64 32 50 31Z')+`<g fill="${b}"><circle cx="36" cy="28" r="2"/><circle cx="46" cy="23" r="2"/><circle cx="57" cy="23" r="2"/><circle cx="66" cy="31" r="2"/><circle cx="30" cy="42" r="2"/><circle cx="70" cy="46" r="2"/><circle cx="30" cy="86" r="2.300"/><circle cx="40" cy="92" r="2.300"/><circle cx="52" cy="88" r="2.300"/><circle cx="64" cy="94" r="2.300"/><circle cx="72" cy="88" r="2.300"/></g>`,
+ush:(c,b)=>pa('M32 32Q31 11 50 11Q69 11 68 32Z',c)+pa('M26 38Q24 22 50 22Q76 22 74 38Q50 32 26 38Z',b)+pa('M25 35H34V58Q27 62 25 53ZM75 35H66V58Q73 62 75 53Z',b)+'<path fill="#d63b3b" d="M50 23L51.500 27H56L52.500 29.500L54 34L50 31L46 34L47.500 29.500L44 27H48.500Z"/>',
+gog:c=>pa('M33 36Q50 29 67 36V41Q50 35 33 41Z','#17111f')+`<rect x="37" y="29" width="12" height="9" rx="4" fill="${c}" stroke="#17111f" stroke-width="2"/><rect x="51" y="29" width="12" height="9" rx="4" fill="${c}" stroke="#17111f" stroke-width="2"/>`,
+phones:c=>ln('M31 50Q28 18 50 17Q72 18 69 50',c,4)+`<rect x="26" y="44" width="9" height="15" rx="4" fill="${c}"/><rect x="65" y="44" width="9" height="15" rx="4" fill="${c}"/>`};
+Object.assign(HAT2,HAT3);
+Object.assign(HB,{afro:h=>`<circle cx="50" cy="37" r="27" fill="${h}"/><circle cx="28" cy="48" r="9" fill="${h}"/><circle cx="72" cy="48" r="9" fill="${h}"/>`+W('M30 26Q38 12 54 13Q40 18 34 32Z',.12),mullet:h=>pa('M32 40Q30 22 50 22Q70 22 68 40L73 82Q66 86 62 78H38Q34 86 27 82Z',h)});
+HF.afro=h=>pa('M33.500 47Q31 24 50 24Q69 24 66.500 47Q66 37 58 36Q54 32 50 35Q45 32 42 36Q34 37 33.500 47Z',h);
+const avi=(c,f='#f0b03a')=>`<g fill="${c}" stroke="${f}" stroke-width="1.300"><path d="M35.500 46H48.500Q49 55 43 57Q36 56 35.500 46ZM51.500 46H64.500Q64 56 57 57Q51 55 51.500 46Z"/><path fill="none" d="M48.500 47Q50 45.500 51.500 47"/></g>`+W('M38 47.500H42L39.500 53ZM54 47.500H58L55.500 53Z',.3),
+visor=c=>pa('M32.500 45H67.500L65.500 55Q50 58 34.500 55Z','#120c28')+pa('M34.500 47H65.500L64.500 53Q50 55.500 35.500 53Z',c,'opacity=".85"')+W('M37 48H46L43 53H36.500Z',.45),
+led=c=>ln('M36.500 56L41 60V65M63.500 40V36L60 33',c,1.300)+`<circle cx="41" cy="66" r="1.300" fill="${c}"/><circle cx="59.500" cy="32.500" r="1.300" fill="${c}"/>`,
+plate=c=>pa('M50 27Q67 27 66 44L65 58Q62 70 50 74L53 60L50 52L54 44Z','#8f97ad')+ln('M56 34L62 40M57 64L62 58','#4a5068',1.300)+`<circle cx="57" cy="50" r="4" fill="#17111f"/><circle cx="57" cy="50" r="2.200" fill="${c}"/>`,
+burns=h=>pa('M34 46L38 47V61L35 58ZM66 46L62 47V61L65 58Z',h),mic=()=>ln('M34 53Q36 66 44 68','#17111f',2)+'<circle cx="45" cy="68" r="2" fill="#17111f"/><rect x="30" y="46" width="6" height="12" rx="3" fill="#17111f"/>',
+camo=()=>pa('M36 55L47 53V56L36 58.500ZM64 55L53 53V56L64 58.500ZM42 36L52 34L50 38L43 39Z','#2f3a24','opacity=".85"'),
+ear=c=>`<circle cx="33.500" cy="61" r="3" fill="none" stroke="${c}" stroke-width="1.600"/><circle cx="66.500" cy="61" r="3" fill="none" stroke="${c}" stroke-width="1.600"/>`,
+mask=c=>pa('M34.500 55Q50 50 65.500 55L64 66Q58 77 50 79Q42 77 36 66Z',c)+dk('M50 53Q58 52 65.500 55L64 66Q58 77 50 79Z'),
+kerch=c=>pa('M39 78Q50 92 61 78L62 85Q50 98 38 85Z',c)+pa('M48 90L42 106L51 98L58 107L53 90Z',c),
+belt=()=>ln('M24 92L70 128','#5a3418',6)+Array.from({length:7},(_,i)=>`<rect x="${27+i*6}" y="${91+i*4.700}" width="2.600" height="7" rx="1" fill="#f0b84a" transform="rotate(-40 ${28+i*6} ${94+i*4.700})"/>`).join(''),
+cig=ln('M56 67L70 71','#6b3e1f',4)+'<circle fill="#ff8a3c" cx="71" cy="71.400" r="2.300"/>',cross=pa('M47.500 19H52.500V23H56.500V28H52.500V32H47.500V28H43.500V23H47.500Z','#d63b3b'),RIF=k=>RIFLE.split(hand('c',34,110))[0]+hand(k,34,110)+hand(k,64,93),
+LAP='<g transform="translate(50 104) scale(.8) translate(-50 -72)">'+ART.hacker+'</g>',TEA=PO.citizen.p,BUL=PO.sarbaz.p;
+/* ربات‌ها */
+const BE={
+bot:(a,b)=>ln('M50 26V16','#5b6275',2.400)+`<circle cx="50" cy="14" r="3.500" fill="${b}"/><rect x="27" y="42" width="6" height="16" rx="2" fill="#5b6275"/><rect x="67" y="42" width="6" height="16" rx="2" fill="#5b6275"/><rect x="31" y="26" width="38" height="46" rx="11" fill="${a}"/>`+dk('M50 26H58Q69 26 69 37V61Q69 72 58 72H50Z',.14)+`<rect x="35" y="36" width="30" height="19" rx="7" fill="#120c28"/><circle cx="43" cy="45" r="3.600" fill="${b}"/><circle cx="57" cy="45" r="3.600" fill="${b}"/>`+ln('M43 62H57M46 62V66M50 62V66M54 62V66','#3b4254',1.500)};
+const fig=o=>o.an?`<g transform="translate(0 3)"><path d="M42 64H58V84Q50 90 42 84Z" fill="${o.a}"/>${TOP[o.w[0]](...o.w.slice(1))}${BE[o.an](o.a,o.c2)}${o.H?HAT2[o.H[0]](...o.H.slice(1)):''}${o.x||''}${o.q?held(o.q[0],o.k||'b',...o.q.slice(1)):o.p||''}</g>`:face(o.q?{...o,p:held(o.q[0],o.k,...o.q.slice(1))}:o);
+const R1=[72,98,.5],L1=[28,99,.48];
+const TH={noir:{citizen:[PO.citizen,{k:'c',f:1,h:'fringe',hb:'long',c:'#2a1a18',e:-2,m:'smile',w:['tee','#d9793a','#fdeac8'],x:ear('#f0b03a')},{k:'a',h:'side',c:'#a05a2c',e:-2,m:'smile',w:['tee','#f4efe6','#2bb3b5']}]},
+ops:{
+boss:{k:'a',h:'buzz',c:'#8d8792',e:4,m:'frown',b:'stub',w:['uni','#6a332b','#3b1c1a'],H:['beret','#1f1a22','#e5483d'],x:avi('#17111f')+cig,p:'<g class="g"><path d="M24 104H38V107H24ZM24 109H38V112H24Z"/></g>'},
+nato:{k:'c',h:'none',c:'#15101c',e:4,m:'flat',b:'goat',w:['vest','#5a4038','#231c20'],H:['nvg','#3a322f'],q:['nato',...R1]},
+gerogan:{k:'b',h:'short',c:'#15101c',e:5,m:'none',w:['vest','#2e2b33','#17151c'],H:['band','#8f1d25'],x:mask('#3a3630')+ln('M38 60L62 68M40 68L60 60','#6a6252',1.500),q:['gerogan',72,99,.48]},
+mafia:[{k:'d',h:'bald',c:'#17111f',e:4,m:'frown',b:'full',w:['vest','#7a4030','#2b1c1a'],x:avi('#17111f','#666')+belt()},{k:'b',f:1,h:'part',hb:'pony',c:'#17111f',e:4,m:'smirk',w:['vest','#6a3a30','#2b1c1a'],x:ln('M40 55L44 62','#a3583c',1.500)}],
+negahban:{k:'d',h:'none',c:'#17111f',e:1,m:'flat',w:['vest','#6a7852','#333d2a'],H:['helmet','#4f5c3b','#2a331f'],x:mic(),q:['negahban',72,95,.5]},
+detective:{k:'a',h:'side',c:'#a05a2c',e:0,m:'smirk',b:'thick',w:['uni','#a08f5f','#6b5e3c'],x:gl('#3a2a20'),q:['detective',72,93,.54]},
+takavar:{k:'b',f:1,h:'part',hb:'pony',c:'#6a3a1c',e:3,m:'smirk',w:['vest','#6d7a45','#2f3a24'],H:['band','#c42f2f'],x:camo(),q:['takavar',73,92,.5,12]},
+doctor:{k:'a',h:'none',c:'#c98a4a',e:-2,m:'smile',w:['vest','#e8e2d4','#b8432f'],H:['helmet','#e8e2d4','#8a8272'],x:'',p:held('doctor','a',72,100,.44)+`<g transform="translate(0 -1)">${cross}</g>`,top:1},
+tofangdar:{k:'c',h:'buzz',c:'#15101c',e:2,m:'smirk',b:'curl',w:['tee','#4f5c3b','#2a331f'],x:belt(),q:['tofangdar',70,95,.52]},
+citizen:[{k:'c',h:'none',c:'#e8e2dc',e:-2,m:'smile',b:'long',w:['robe','#b89a6a','#7a6240'],H:['turban','#e8dcc4','#b8a888']},{k:'b',f:1,h:'none',c:'#3a2416',e:-3,m:'smile',w:['tee','#7a5a8a','#fdeac8'],H:['scarf','#b8584a','#ffe2a0']},{k:'d',h:'curly',c:'#17111f',e:-3,m:'smile',w:['plaid','#c98a2e','#fdeac8']},{k:'b',h:'recede',c:'#6a6470',e:-1,m:'flat',b:'thick',w:['tee','#6d8a94','#fdeac8'],H:['cap','#5a4a3a']}]},
+disco:{
+boss:{k:'b',h:'afro',hb:'afro',c:'#1d1512',e:4,m:'smirk',b:'curl',w:['wide','#5a1230','#ffe2a0'],x:avi('#5a1230')+burns('#1d1512')},
+mozakere:{k:'a',h:'quiff',hb:'mullet',c:'#e0a84a',e:-1,m:'grin',w:['wide','#f4efe6','#ff8a3c'],x:burns('#e0a84a'),q:['mozakere',28,101,.5]},
+mafia:[{k:'d',h:'buzz',c:'#17111f',e:4,m:'flat',b:'goat',w:['coat','#a8432f','#ffe2a0'],x:avi('#3a1020')},{k:'a',f:1,h:'fringe',hb:'bob',c:'#17111f',e:4,m:'smirk',w:['wide','#8a1d5a','#ff8a3c'],x:ear('#ffe2a0')},{k:'c',h:'slick',hb:'mullet',c:'#3a2416',e:3,m:'smirk',b:'thick',w:['wide','#2b2436','#ff6b6b']}],
+detective:{k:'c',h:'side',hb:'mullet',c:'#3a2416',e:1,m:'smirk',b:'thick',w:['wide','#c98a2e','#5a3418'],x:burns('#3a2416'),q:['detective',72,93,.54]},
+reporter:{k:'d',f:1,h:'afro',hb:'afro',c:'#2a1a18',e:-2,m:'smile',w:['wide','#f0b03a','#e5483d'],x:ear('#ffe2a0'),p:held('reporter','d',50,104,.5)+hand('d',36,108)},
+sniper:{k:'a',f:1,h:'part',hb:'long',c:'#d9963a',e:3,m:'flat',w:['neck','#6a4a9a'],x:avi('#ff8a3c'),p:RIF('a')},
+doctor:{k:'b',h:'side',c:'#a8a2ac',e:-2,m:'smile',b:'thick',w:['lab','#ff8a3c','#8a1d5a'],x:gl('#8a1d5a')+burns('#a8a2ac'),p:SCOPE},
+zereh:{k:'c',h:'none',c:'#17111f',e:2,m:'smirk',b:'curl',w:['coat','#f4efe6','#1f5a96'],H:['helmet','#ff8a3c','#fff'],q:['zereh',...L1]},
+citizen:[{k:'d',h:'afro',hb:'afro',c:'#17111f',e:-3,m:'grin',w:['wide','#3a9ad0','#ffe2a0']},{k:'a',f:1,h:'fringe',hb:'bob',c:'#c4572e',e:-2,m:'smile',w:['tee','#ffc04a','#e5483d'],H:['band','#e5483d']},{k:'b',f:1,h:'part',hb:'bun',c:'#d9d5dc',e:-2,m:'smile',w:['plaid','#a86ab0','#ffe2a0'],x:gl('#8a1d5a')},{k:'a',h:'fringe',hb:'mullet',c:'#7a4a26',e:-2,m:'smile',w:['tee','#5aa05a','#ffe2a0'],x:burns('#7a4a26')}]},
+cyber:{
+don:{k:'p',h:'slick',c:'#f4efff',e:4,m:'smirk',b:'goat',w:['jack','#2a0f33','#ff5fa2'],x:visor('#ff3d7f')},
+hacker:{k:'b',f:1,h:'fringe',hb:'bob',c:'#7dff9a',e:2,m:'smirk',w:['jack','#17202e','#7dff9a'],H:['phones','#7dff9a'],x:led('#7dff9a'),p:LAP},
+yaghi:{k:'c',h:'mohawk',c:'#ff3df0',e:5,m:'frown',w:['jack','#3b1220','#ffb03a'],x:plate('#ff3d3d'),q:['yaghi',...R1]},
+nato:{k:'a',h:'none',c:'#17111f',e:4,m:'smirk',w:['jack','#1b1b2e','#ff5fa2'],H:['hood','#3a2a5a'],x:led('#ff5fa2')+'<circle cx="57" cy="50" r="4.500" fill="#17111f"/><circle cx="57" cy="50" r="2.400" fill="#ff3d3d"/>',q:['nato',...R1]},
+rahnama:{k:'d',h:'buzz',c:'#5ff2ff',e:-1,m:'smile',w:['jack','#14385a','#5ff2ff'],x:led('#5ff2ff')+mic(),q:['rahnama',72,97,.48]},
+doctor:{an:'bot',a:'#eef3fb',c2:'#5ff2ff',w:['lab','#5ff2ff','#1b7fd6'],x:`<g transform="translate(20 86) scale(.55) translate(0 0)">${cross}</g>`,p:SCOPE},
+min:{k:'b',f:1,h:'part',hb:'pony',c:'#ffb03a',e:1,m:'smirk',w:['jack','#3f3d20','#ffe25f'],H:['gog','#ffe25f'],q:['min',72,99,.48]},
+mohafez:{an:'bot',a:'#6f8fd8',c2:'#ffe25f',w:['armor'],q:['mohafez',...L1]},
+vakil:{k:'c',h:'side',c:'#dfe6ff',e:1,m:'flat',w:['suit','#1d2a5a','#dfe6ff','#5ff2ff'],x:visor('#5ff2ff'),q:['vakil',73,95,.48]},
+sarbaz:{k:'a',h:'none',c:'#17111f',e:1,m:'flat',w:['armor'],H:['helmet','#3a5fb0','#5ff2ff'],x:visor('#5ff2ff'),p:BUL},
+citizen:[{k:'a',f:1,h:'part',hb:'long',c:'#ff7ad0',e:-2,m:'smile',w:['jack','#2a3f7a','#5ff2ff'],H:['phones','#fff']},{an:'bot',a:'#ffc86a',c2:'#8dffc0',w:['tee','#2a7a9a','#fff']},{k:'d',h:'bald',c:'#dfe6ff',e:-2,m:'smile',b:'full',w:['jack','#3a2f6a','#b98aff'],x:gl('#5ff2ff')}]},
+italy:{
+godfather:{k:'a',h:'slick',c:'#3a3038',e:3,m:'smirk',b:'thin',w:['suit','#efe6d2','#4a1713','#d9b266'],H:['fedora','#efe6d2','#4a1713'],x:cig},
+saul:{k:'b',h:'side',c:'#17111f',e:-1,m:'grin',b:'curl',w:['bow','#7a8a3a','#f4e6b0','#c4472e'],H:['bowler','#56642a','#d9b266'],q:['saul',74,100,.42,8]},
+matador:{k:'b',h:'slick',c:'#15101c',e:3,m:'smirk',b:'thin',w:['bow','#d9a648','#f4efe6','#a5232f'],H:['montera','#2a1014'],x:ln('M18 98Q24 92 30 96M82 98Q76 92 70 96M20 108Q26 102 32 106','#a5232f',2.200),p:'<path fill="#c42f2f" d="M62 88Q78 82 90 90L92 124H58Q66 106 62 88Z"/><path fill="#8f1d25" d="M74 86L80 124H70Z"/>'+hand('b',66,90)},
+mafia:[{k:'c',h:'short',c:'#17111f',e:4,m:'flat',b:'stub',w:['suit','#4a3a44','#e8dcc4','#17111f'],H:['cap','#5a4a42'],q:['tofangdar',70,98,.46]}],
+watson:{k:'a',h:'bald',c:'#e8e2dc',e:-2,m:'smile',b:'full',w:['lab','#7a9a8a','#4a1713'],x:gl('#8a6a2e'),p:SCOPE},
+leon:{k:'a',h:'none',c:'#3a3038',e:4,m:'none',w:['coat','#4a443e','#a89a7a'],H:['fedora','#2b2622','#a89a7a'],x:mask('#7a2a26'),q:['leon',72,99,.46]},
+kane:{k:'d',h:'side',c:'#b8b2bc',e:1,m:'smirk',b:'thin',w:['suit','#6a7f8c','#f4efe6','#a5432f'],x:'<circle fill="none" stroke="#d9b266" stroke-width="1.600" cx="57" cy="50" r="5.600"/>'+ln('M62 53L65 74','#d9b266',1),q:['kane',72,99,.48,6]},
+constantine:{k:'b',h:'slick',c:'#5a3a24',e:-1,m:'flat',b:'full',w:['robe','#2c4a7c','#d9b266'],x:pa('M34 36L33 22L41 28L50 17L59 28L67 22L66 36Q50 30 34 36Z','#e0b84a')+'<circle cx="50" cy="28" r="2" fill="#c42f2f"/>',q:['constantine',74,96,.46]},
+nostra:{k:'a',h:'none',c:'#a8a2ac',e:2,m:'smirk',b:'long',w:['robe','#4a3570','#ecc66a'],H:['hood','#4a3570'],q:['nostra',72,99,.44]},
+citizen:[{k:'b',h:'none',c:'#3a2416',e:-3,m:'smile',b:'curl',w:['lab','#c4472e'],x:pa('M33 39Q22 24 36 20Q40 8 52 12Q66 8 68 20Q78 26 67 39Q50 33 33 39Z','#fff')+dk('M52 12Q66 8 68 20Q78 26 67 39Q60 36 52 35Z',.1)},{k:'a',f:1,h:'part',hb:'bun',c:'#5a2f1c',e:-2,m:'smile',w:['tee','#c98a5a','#fff'],H:['band','#a5432f']},{k:'c',h:'curly',c:'#17111f',e:-3,m:'smile',w:['plaid','#7a8f6a','#f4efe6'],H:['cap','#8a7a5a']},{k:'b',h:'recede',c:'#b8b2bc',e:-2,m:'smile',b:'thick',w:['tee','#6a94a0','#f4efe6'],H:['fedora','#e6c878','#a5432f']}]},
+old:{
+boss:{k:'b',h:'short',c:'#17111f',e:4,m:'smirk',b:'thick',w:['suit','#1b1722','#f4efe6'],H:['fedora','#17111f','#4a3f55'],x:kerch('#d0383f')+ln('M38 56L42 62','#a3583c',1.600)},
+lecter:{k:'p',h:'slick',c:'#3a2a28',e:4,m:'smirk',b:'curl',w:['lab','#5a1030','#17111f'],H:['kolah','#17111f'],x:'<circle fill="none" stroke="#f2d48a" stroke-width="1.600" cx="57" cy="50" r="5.600"/>',q:['lecter',72,96,.48]},
+mafia:[{k:'c',h:'quiff',c:'#17111f',e:3,m:'smirk',b:'thin',w:['suit','#5a3a6a','#f4efe6'],x:kerch('#f0b84a')},{k:'b',h:'none',c:'#2a1a18',e:4,m:'flat',b:'curl',w:['robe','#7a2a3a','#2a1a28'],H:['felt','#6a4a3a']}],
+detective:{k:'a',h:'short',c:'#5a3418',e:1,m:'smirk',b:'curl',w:['uni','#2a5f9a','#153f7a'],H:['kolah','#153f7a'],p:'<circle class="g" cx="50" cy="26" r="3.500"/>'+held('detective','a',72,93,.54)},
+doctor:{k:'b',h:'none',c:'#efe9e2',e:-2,m:'smile',b:'long',w:['robe','#2f8a78','#f2d48a'],H:['turban','#f4efe6','#cfc4ae'],q:['doctor',72,101,.44]},
+sniper:{k:'c',h:'none',c:'#15101c',e:4,m:'flat',b:'curl',w:['robe','#8a6a4a','#4a3524'],H:['felt','#c9a878'],x:belt(),p:RIF('c')},
+zereh:{k:'b',h:'none',c:'#17111f',e:2,m:'flat',b:'full',w:['armor'],H:['knight'],x:'',q:['zereh',...L1]},
+citizen:[{k:'b',f:1,h:'none',c:'#8d8792',e:-3,m:'smile',w:['tee','#fff','#fff'],H:['scarf','#f4efe6','#d0485a'],x:gl('#7a5a3a')},{k:'c',h:'short',c:'#3a2416',e:-2,m:'smile',b:'thick',w:['robe','#c98a4a','#f4efe6'],H:['felt','#e0cba0'],p:TEA},{k:'a',f:1,h:'none',c:'#3a2416',e:-2,m:'smile',w:['tee','#fff','#fff'],H:['scarf','#2f8a78','#f2d48a']},{k:'b',h:'curly',c:'#3a2416',e:-3,m:'grin',w:['robe','#4f8fc9','#f2d48a']}]}};
+Object.assign(ART,{
+axe:'<path class="g" d="M46 44H52V104H46Z"/><path class="l" d="M52 46Q72 42 78 58Q70 72 52 66Z"/><path class="d" d="M42 48H56V64H42Z"/>',
+saw:'<path class="l" d="M20 66H72V76L68 82L64 76L60 82L56 76L52 82L48 76L44 82L40 76L36 82L32 76L28 82L24 76H20Z"/><path fill="#c5362f" d="M68 58H86V84H68Z"/><path class="d" d="M73 64H81V78H73Z"/>',
+log:'<path fill="#9a6236" d="M22 60H70V88H22Z"/><ellipse class="l" cx="70" cy="74" rx="9" ry="14"/><ellipse class="g" cx="70" cy="74" rx="5" ry="8"/>',
+terror:'<path fill="#c5362f" d="M28 60H40V100H28ZM43 60H55V100H43ZM58 60H70V100H58Z"/><path class="d" d="M26 74H72V82H26Z"/><path class="sl" d="M49 60Q50 46 62 46"/><path class="g" d="M66 36L69 43L77 44L71 49L73 56L66 52L60 56L62 49L56 44L64 43Z"/>',
+cowboy:'<path fill="none" stroke="#e0b06a" stroke-width="5" d="M32 60Q50 40 68 60Q80 84 50 88Q20 84 32 60M52 88Q60 100 74 100"/><path class="d" d="M46 82H56V94H46Z"/>',
+kharabkar:'<path class="l" d="M34 44Q24 52 32 62L62 96Q70 102 76 94Q80 88 72 82L42 54Q46 44 34 44Z"/><circle class="d" cx="69" cy="92" r="3"/><path class="g" d="M30 86L36 82L44 90L38 98L28 98Z"/>',
+natasha:'<path class="d" d="M42 72H60V102H42Z"/><path class="g" d="M44 60H58V74H44Z"/><path fill="#d63b4a" d="M46 60V46L56 40V60Z"/>',
+framason:'<path class="sl" d="M50 42L28 96M50 42L72 96" style="stroke-width:6"/><path class="g" d="M24 64L50 90L76 64L82 70L50 102L18 70Z"/><circle class="d" cx="50" cy="44" r="5"/>',
+keshish:'<path class="d" d="M24 48H76V100H24Z"/><path class="l" d="M28 94H76V99H28Z"/><path class="g" d="M47 56H53V64H61V70H53V84H47V70H39V64H47Z"/>',
+ghazi:'<g transform="rotate(-32 50 70)"><path class="g" d="M47 66H53V108H47Z"/><path fill="#8a4a22" d="M30 48H70V68H30Z"/><path class="l" d="M34 46H39V70H34ZM61 46H66V70H61Z"/></g>',
+farmande:'<path fill="#c5362f" d="M38 40H62L58 66H42Z"/><path class="g" d="M50 60L56 74L72 75L60 85L64 100L50 92L36 100L40 85L28 75L44 74Z"/>',
+jadogar:'<path class="d" d="M34 102L58 60L64 64L41 106Z"/><path class="g" d="M66 34L70 47L83 48L73 56L77 69L66 61L55 69L59 56L49 48L62 47Z"/><circle class="l" cx="38" cy="54" r="3"/><circle class="l" cx="82" cy="82" r="3"/>',
+jallad:'<path class="g" d="M47 40H53V106H47Z"/><path class="l" d="M53 44Q76 40 80 62Q70 76 53 70ZM47 44Q24 40 20 62Q30 76 47 70Z"/>',
+attar:'<path class="l" d="M43 42H57V58Q74 66 74 84Q74 102 50 102Q26 102 26 84Q26 66 43 58Z"/><path fill="#5aa05a" d="M29 80H71Q74 99 50 99Q26 99 29 80Z"/><path class="g" d="M41 36H59V44H41Z"/><circle class="d" cx="44" cy="88" r="3"/><circle class="d" cx="56" cy="88" r="3"/>',
+varith:'<path class="l" d="M28 46H72V94H28Z"/><path class="g" d="M24 42H76V50H24ZM24 90H76V98H24Z"/><path class="sd" style="stroke-width:3" d="M36 60H64M36 68H64M36 76H52"/><circle fill="#c5362f" cx="62" cy="80" r="6"/>',
+maznoun:'<circle class="d" cx="50" cy="72" r="28"/><path class="sl" style="stroke-width:7" d="M40 64Q42 54 51 55Q61 57 58 66Q50 72 50 79"/><circle class="l" cx="50" cy="90" r="4"/>',
+khabarchin:'<path class="d" d="M24 50Q50 36 76 50L72 62H62L60 54H40L38 62H28Z"/><path fill="#c5362f" d="M34 98Q34 66 50 64Q66 66 66 98Z"/><circle class="l" cx="50" cy="82" r="9"/>',
+kadkhoda:'<path class="g" style="fill:none;stroke:#e0b06a;stroke-width:7;stroke-linecap:round" d="M50 104V58Q50 42 62 42Q74 44 70 56"/><circle class="l" cx="50" cy="66" r="4"/>',
+zerehsaz:'<path class="d" d="M22 80H78Q70 90 60 90V96H68V104H32V96H40V90Q28 90 22 80Z"/><g transform="rotate(-25 56 58)"><path class="g" d="M53 54H58V82H53Z"/><path class="l" d="M40 42H72V56H40Z"/></g>',
+hannibal:'<path class="d" d="M47 34H53V40H59V46H53V52H47V46H41V40H47Z"/><path class="l" d="M32 58Q50 46 68 58L60 86H40Z"/><path class="g" d="M34 86H66V93H34ZM28 94H72V102H28Z"/>',
+saye:'<path class="g" d="M46 88H54V106H46Z"/><ellipse class="g" cx="50" cy="66" rx="24" ry="28"/><ellipse fill="#a9dff0" cx="50" cy="66" rx="19" ry="23"/><path fill="#fff" opacity=".7" d="M40 56L54 48L38 74Z"/>',
+tarafdar:'<path class="g" d="M28 38H33V106H28Z"/><path fill="#c5362f" d="M33 42Q50 34 60 44Q68 50 80 44V74Q68 80 58 72Q48 66 33 72Z"/><path class="l" d="M54 50L57 57L64 58L59 62L60 69L54 65L48 69L49 62L44 58L51 57Z"/>',
+ghahreman:`<path fill="#2f6fd0" d="${SH}"/><path class="g" d="M56 50L36 78H48L44 98L66 68H54Z"/>`,
+enteghamjoo:'<g transform="rotate(28 50 70)"><path class="l" d="M47 34L50 28L53 34V84H47Z"/><path class="g" d="M36 84H64V89H36Z"/><path class="d" d="M47 89H53V106H47Z"/></g>',
+memar:'<path class="l" d="M26 98V48L78 98ZM38 88H56L38 70Z" fill-rule="evenodd"/><path class="g" d="M60 38L68 34L82 78L80 86L74 82Z"/>',
+sallakh:'<path class="l" d="M24 48H72V80H24Z"/><path class="d" d="M72 52H78V60H94V70H78V78H72Z"/><circle class="d" cx="32" cy="56" r="3"/>',
+gangster:'<path class="d" d="M14 62H70V72H14ZM56 62H70L88 84L80 90L64 74ZM40 72H48V88H40Z"/><circle class="g" cx="34" cy="82" r="11"/><circle class="d" cx="34" cy="82" r="5"/>',
+dozd:'<path class="l" d="M40 52Q22 66 26 88Q30 102 50 102Q70 102 74 88Q78 66 60 52Z"/><path class="g" d="M38 46L44 40L50 46L56 40L62 46L60 54H40Z"/><path class="sd" d="M42 74Q50 66 58 74Q58 80 50 82Q42 84 42 90Q50 96 58 90"/>',
+dexter:'<path class="l" d="M50 40Q76 40 76 64Q76 76 66 82V94H34V82Q24 76 24 64Q24 40 50 40Z"/><circle class="d" cx="40" cy="66" r="7"/><circle class="d" cx="60" cy="66" r="7"/><path class="sd" style="stroke-width:3" d="M42 86V94M50 86V94M58 86V94"/>',
+kkhosoosi:'<path class="g" d="M22 50H42L48 56H78V96H22Z"/><path class="l" d="M28 60H72V90H28Z"/><circle class="d" cx="44" cy="72" r="7"/><path class="sd" d="M49 78L56 85"/>',
+sirkoole:'<path fill="#f0c23a" d="M14 62L84 52V64L14 74Z"/><path class="d" d="M24 60L32 59L26 72L18 73ZM44 57L52 56L46 69L38 70ZM64 54L72 53L66 66L58 67Z"/><path class="l" d="M42 82Q50 76 56 84Q58 94 50 98Q42 96 42 82Z"/>',
+bazres:'<path class="g" d="M50 40L58 50L72 48L72 62L82 72L72 82L72 96L58 94L50 104L42 94L28 96L28 82L18 72L28 62L28 48L42 50Z"/><circle class="d" cx="50" cy="72" r="12"/><circle class="l" cx="50" cy="72" r="6"/>'});
+Object.assign(ART,{
+tyler:'<path class="l" d="M50 40L74 92H62L50 64L38 92H26Z"/><path class="g" d="M24 62Q50 104 76 62L70 58Q50 90 30 58Z"/><circle class="d" cx="50" cy="42" r="6"/>',
+ghomar:'<path class="d" d="M24 60Q24 50 34 50H52Q62 52 62 64V78Q60 92 44 92Q26 92 24 78Z"/><path class="sl" style="stroke-width:3" d="M33 52V64M42 52V64M51 52V64"/><path class="g" d="M62 48L84 40L86 46L68 56L86 64L84 70L62 64Z"/>',
+jarrah:'<path class="l" d="M46 36H56V74Q46 74 46 60Z"/><path class="d" d="M45 74H57V104H45Z"/><path fill="#c5362f" d="M74 56Q84 72 74 78Q64 72 74 56Z"/>',
+mashoogheh:'<path fill="#c5362f" d="M50 44Q66 44 68 58Q66 72 50 74Q34 72 32 58Q34 44 50 44Z"/><path class="sd" style="stroke-width:3" d="M50 52Q60 54 56 62Q48 68 42 60"/><path class="sl" d="M50 74V104"/><path class="g" d="M50 90Q62 78 70 84Q64 94 50 92Z"/>',
+sharlatan:'<path class="d" d="M30 76L36 42H64L70 76Z"/><path class="g" d="M34 66H67L69 74H32Z"/><path class="l" d="M16 76H84V84H16Z"/><path class="sl" d="M36 98H64M58 92L64 98L58 104"/>',
+jalb:'<path class="l" d="M22 72H78V102H22Z"/><path class="d" d="M36 72H64V77H36Z"/><path class="g" d="M36 40H64V68H36Z"/><path stroke="#c22" stroke-width="5" d="M42 46L58 62M58 46L42 62"/>',
+ravani:'<path class="l" d="M50 40Q76 40 76 64Q76 78 66 84V102H40V92H30V78L22 72L28 62Q28 40 50 40Z"/><path class="sd" d="M52 64Q58 58 62 66Q62 76 50 76Q38 74 40 60Q46 48 60 50"/>',
+kkm:'<path class="d" d="M20 58Q50 44 80 58V64H20Z"/><path class="g" d="M32 56L36 38H64L68 56Z"/><circle class="sl" cx="38" cy="80" r="12"/><circle class="sl" cx="64" cy="80" r="12"/>',
+dastkaj:'<path class="d" d="M36 104V72L28 60Q32 52 38 60L42 66V46Q46 40 50 46V62V42Q55 37 59 43V64V50Q64 46 67 52V80L60 104Z"/><path class="g" d="M70 36H86V52H70Z"/>',
+gourkan:'<path class="d" d="M47 36H53V74H47ZM40 34H60V40H40Z"/><path class="l" d="M36 72H64V88Q60 102 50 106Q40 102 36 88Z"/><path class="g" d="M14 96Q24 84 34 96V104H14ZM66 96Q76 84 86 96V104H66Z"/>',
+dandan:'<path class="l" d="M30 48Q40 40 50 48Q60 40 70 48Q78 60 70 76Q68 100 60 100Q56 100 54 82Q50 76 46 82Q44 100 40 100Q32 100 30 76Q22 60 30 48Z"/>',
+kalantar:'<path class="g" d="M50 36L58 54L78 50L70 68L84 80L66 84L66 104L50 92L34 104L34 84L16 80L30 68L22 50L42 54Z"/><circle class="d" cx="50" cy="72" r="10"/>',
+gardan:'<path class="g" d="M22 92Q18 66 34 60Q38 44 50 46Q60 48 56 58L48 66Q66 58 78 72Q84 92 62 98Q36 104 22 92Z"/><path class="sd" style="stroke-width:3" d="M50 76Q60 70 68 78"/>',
+ravanshenas:'<path class="l" d="M22 86Q22 78 30 78H78Q84 80 82 88V94H22Z"/><path class="d" d="M22 62Q30 56 34 66L40 78H26ZM26 94H32V104H26ZM72 94H78V104H72Z"/><circle class="g" cx="66" cy="52" r="12"/><path class="sd" style="stroke-width:3" d="M62 52H70"/>',
+eynaksaz:'<circle class="sl" style="stroke-width:6" cx="32" cy="74" r="16"/><circle class="sl" style="stroke-width:6" cx="68" cy="74" r="16"/><path class="sd" d="M46 70Q50 64 54 70"/><circle class="g" cx="32" cy="74" r="8"/><circle class="g" cx="68" cy="74" r="8"/>',
+ankaboot:'<path class="sl" style="stroke-width:2.500" d="M50 34V104M18 52L82 88M18 88L82 52M50 48L66 60V80L50 92L34 80V60Z"/><circle class="d" cx="50" cy="72" r="9"/><circle class="g" cx="50" cy="62" r="5"/>',
+khaen:'<path class="l" d="M50 44H26V74Q30 94 50 104Z"/><path class="d" d="M50 44H74V74Q70 94 50 104Z"/><path class="g" d="M46 54H54V80L50 92L46 80ZM40 54H60V60H40Z"/>',
+khabgard:'<path class="g" d="M58 42A26 26 0 1 0 76 86A22 22 0 1 1 58 42Z"/><path class="sl" style="stroke-width:4" d="M66 50H80L66 64H80M56 70H66L56 80H66"/>',
+jack:'<path class="d" d="M22 78Q30 54 54 56Q58 42 70 46L82 52L72 58Q74 86 48 92L20 98L30 84Z"/><circle class="l" cx="67" cy="52" r="2.500"/><path class="g" d="M34 78Q44 62 58 72Q50 86 34 78Z"/><path class="sd" style="stroke-width:3" d="M46 92V104M54 90V104"/>',
+zodiac:'<circle class="d" cx="50" cy="72" r="30"/><path class="l" d="M50 46L55 67L76 72L55 77L50 98L45 77L24 72L45 67Z"/><circle class="g" cx="50" cy="72" r="5"/><circle class="g" cx="70" cy="54" r="3"/><circle class="g" cx="32" cy="92" r="3"/>',
+sherlock:'<path class="d" d="M24 60H56V78Q54 94 40 94Q26 94 24 78Z"/><path class="g" d="M54 78Q66 82 70 60L86 52L88 58L76 64Q72 92 52 88Z"/><path class="sl" d="M36 54Q30 46 38 40Q46 34 40 28"/>',
+neron:'<path class="g" d="M50 36Q74 58 70 80Q66 102 50 104Q34 102 30 80Q28 66 40 58Q42 66 46 66Q52 54 50 36Z"/><path fill="#c5362f" d="M50 68Q62 82 58 92Q54 100 50 100Q42 98 41 88Q42 78 50 68Z"/>',
+arson:'<path class="d" d="M28 54H62L72 64V102H28Z"/><path class="g" d="M34 44H52V54H34Z"/><path fill="#c5362f" d="M50 64Q62 80 58 90Q50 98 42 90Q38 80 50 64Z"/>',
+sandika:'<path class="d" d="M50 40Q70 40 70 60Q70 70 64 76H36Q30 70 30 60Q30 40 50 40Z"/><path class="sd" d="M36 76Q34 94 20 92M44 76Q44 100 34 104M56 76Q56 100 66 104M64 76Q66 94 80 92"/><circle class="g" cx="42" cy="60" r="5"/><circle class="g" cx="58" cy="60" r="5"/>',
+farari:'<path class="d" d="M22 40H70V104H22Z"/><path class="sl" d="M32 42V102M46 42V66M60 42V102"/><path class="g" d="M52 78H74V68L90 84L74 100V90H52Z"/>'});
+ART.majhool=ART.maznoun;ART.ranger=ART.sniper;ART.doncapo=ART.don;
+Object.assign(ART,{
+afsoongar:'<path class="sl" d="M50 34V58"/><circle class="g" cx="50" cy="76" r="20"/><path class="sd" d="M50 76Q56 70 58 78Q56 88 46 86Q36 80 42 68Q52 58 64 68"/>',
+mard:'<path class="d" d="M14 60H26V88H14ZM74 60H86V88H74Z"/><path class="g" d="M26 54H36V94H26ZM64 54H74V94H64Z"/><path class="l" d="M36 70H64V78H36Z"/>',
+yakuza:'<g transform="rotate(38 50 70)"><path class="l" d="M47 26Q54 30 53 80H47Z"/><path class="g" d="M40 80H60V85H40Z"/><path fill="#c5362f" d="M46 85H54V110H46Z"/></g>',
+jasoos:'<path class="d" d="M22 60Q22 50 32 50H40V88H26Q18 88 18 80ZM78 60Q78 50 68 50H60V88H74Q82 88 82 80ZM40 58H60V70H40Z"/><circle fill="#a9dff0" cx="30" cy="82" r="9"/><circle fill="#a9dff0" cx="70" cy="82" r="9"/>',
+shahkosh:'<path class="g" d="M28 72L24 44L38 56L50 38L62 56L76 44L72 72Z"/><path class="l" d="M47 60H53V96L50 104L47 96Z"/><path class="d" d="M40 56H60V62H40Z"/>',
+saghi:'<path class="g" d="M34 44H66Q66 74 53 78V94H64V100H36V94H47V78Q34 74 34 44Z"/><path fill="#a8283a" d="M37 52H63Q61 72 50 73Q39 72 37 52Z"/>',
+shahrdar:'<path class="g" d="M26 50Q50 40 74 50L70 60Q50 52 30 60Z"/><circle class="g" cx="50" cy="82" r="20"/><circle class="d" cx="50" cy="82" r="14"/><path class="l" d="M50 70L53 79L62 79L55 85L58 94L50 88L42 94L45 85L38 79L47 79Z"/>',
+jansakht:'<path fill="#d0383f" d="M50 100Q20 80 22 62Q26 46 40 48Q48 50 50 58Q52 50 60 48Q74 46 78 62Q80 80 50 100Z"/><g transform="rotate(-30 50 72)"><path class="l" d="M28 66H72V78H28Z"/><path class="g" d="M43 66H57V78H43Z"/></g>',
+ravanpezeshk:'<g transform="rotate(-35 50 72)"><path class="l" d="M28 60H50V84H28Q18 82 18 72Q18 62 28 60Z"/><path fill="#d0485a" d="M50 60H72Q82 62 82 72Q82 82 72 84H50Z"/></g>',
+radgir:'<path class="l" d="M36 88Q28 86 30 74Q34 66 40 74Q42 86 36 88ZM62 66Q54 64 56 52Q60 44 66 52Q68 64 62 66Z"/><path class="g" d="M34 92H40V97H34ZM60 70H66V75H60Z"/><path class="sd" style="stroke-dasharray:3 7" d="M44 92Q56 88 58 80"/>',
+killer:'<g transform="rotate(35 50 70)"><path class="l" d="M46 30Q60 44 56 78H46Z"/><path class="d" d="M42 78H60V84H42ZM46 84H55V108H46Z"/></g><path fill="#c5362f" d="M34 60Q40 68 34 72Q28 68 34 60Z"/>',
+joker:'<path fill="#8a3ab0" d="M50 82Q30 80 22 52Q36 48 42 62Q44 44 50 38Q56 44 58 62Q64 48 78 52Q70 80 50 82Z"/><circle class="g" cx="22" cy="52" r="5"/><circle class="g" cx="50" cy="38" r="5"/><circle class="g" cx="78" cy="52" r="5"/><path class="l" d="M32 80H68V88H32Z"/>',
+gambler:'<g transform="rotate(-14 40 70)"><rect class="l" x="22" y="54" width="32" height="32" rx="6"/><circle class="d" cx="30" cy="62" r="3"/><circle class="d" cx="38" cy="70" r="3"/><circle class="d" cx="46" cy="78" r="3"/></g><g transform="rotate(16 66 86)"><rect fill="#d0383f" x="54" y="72" width="26" height="26" rx="5"/><circle class="l" cx="61" cy="79" r="2.500"/><circle class="l" cx="73" cy="91" r="2.500"/></g>',
+gorg:'<ellipse class="g" cx="50" cy="86" rx="15" ry="12"/><ellipse class="g" cx="28" cy="68" rx="7" ry="9"/><ellipse class="g" cx="42" cy="56" rx="7" ry="10"/><ellipse class="g" cx="58" cy="56" rx="7" ry="10"/><ellipse class="g" cx="72" cy="68" rx="7" ry="9"/>'});
+ART.vakilm=ART.vakil;ART.bomber=ART.yaghi;ART.ahangar=ART.zerehsaz;ART.hezar=ART.shayad;
+/* ---------- دنیاهای تازه ---------- */
+Object.assign(TN,{pro:'west',capo:'castle',cover:'spy',target:'casino',hannibal:'comic',gangster:'dock'});
+Object.assign(TOP,{lum:(a,b,s)=>TOP.plaid(a,b)+ln('M31 88L34 130M69 88L66 130',s||'#3a2416',5)+'<circle class="g" cx="32.500" cy="104" r="2.200"/><circle class="g" cx="67.500" cy="104" r="2.200"/>'});
+Object.assign(HAT2,{
+beanie:(c,b)=>pa('M32 38Q29 15 50 15Q71 15 68 38Z',c)+ln('M40 18L38 34M50 16V34M60 18L62 34','#00000033',2)+pa('M30 33Q50 26 70 33V41Q50 35 30 41Z',b)+`<circle cx="50" cy="13" r="5" fill="${b}"/>`,
+wiz:(c,b)=>pa('M34 36Q44 26 50 0Q58 26 66 36Z',c)+dk('M50 0Q58 26 66 36H52Z')+pa('M20 38Q50 26 80 38Q74 45 50 41Q26 45 20 38Z',c)+pa('M35 32Q50 27 65 32L66 37Q50 33 34 37Z',b),
+crown:c=>pa('M33 37L31 18L41 27L50 13L59 27L69 18L67 37Q50 31 33 37Z',c)+'<circle cx="50" cy="28" r="2.400" fill="#c42f2f"/><circle cx="40" cy="31" r="1.700" fill="#2f6fd0"/><circle cx="60" cy="31" r="1.700" fill="#2f6fd0"/>',
+exec:c=>pa('M50 8Q30 16 30 48L34 76H66L70 48Q70 16 50 8ZM38 45Q43 42 48 47Q46 54 41 53Q38 50 38 45ZM62 45Q57 42 52 47Q54 54 59 53Q62 50 62 45Z',c,'fill-rule="evenodd"')+dk('M50 8Q70 16 70 48L66 76H52Z')});
+HAT2.jest=(c,b)=>pa('M33 40Q12 40 14 22Q28 14 38 26Q42 10 50 8V38Q40 34 33 40Z',c)+pa('M67 40Q88 40 86 22Q72 14 62 26Q58 10 50 8V38Q60 34 67 40Z',b)+[[14,24],[50,8],[86,24]].map(([x,y])=>`<circle class="l" cx="${x}" cy="${y}" r="3.600"/>`).join('');
+const emask=c=>pa('M33 45Q42 40 50 45Q58 40 67 45L65 53Q58 58 52 52H48Q42 58 35 53ZM43 47.500A3.500 3 0 1 0 43 53A3.500 3 0 1 0 43 47.500ZM57 47.500A3.500 3 0 1 0 57 53A3.500 3 0 1 0 57 47.500Z',c,'fill-rule="evenodd"'),cape=c=>pa('M36 82Q14 90 6 130H94Q86 90 64 82L60 92H40Z',c);
+Object.assign(FR.snow,{n:'چوب‌برهای جنگل'});
+Object.assign(FR,{
+west:{n:'غرب وحشی',o:'M10 1H90L97 8V114L90 121H10L3 114V8Z',i:'M12 6H88L92 10V112L88 116H12L8 112V10Z',f:()=>'#e0a860',c:{m:['#d9663a','#5a1a1a'],c:['#f0c070','#3f7f86'],i:['#ffd98a','#a05a2c'],b:['#a8643a','#4a2418']},bg:()=>'<circle cx="74" cy="34" r="13" fill="#fff3c8" opacity=".7"/>'+K('M8 92V70H16V62H34V70H40V92ZM62 94V76H70V66H90V94Z',.28)+K('M8 90Q50 82 92 92V122H8Z',.25)+'<path fill="#2f5a45" d="M15 104V74Q15 69 18 69Q21 69 21 74V86H25V78H29V90H21V104Z"/>'},
+castle:{n:'قلعه و جادو',o:'M4 122V18H14V6H28V18H40V6H60V18H72V6H86V18H96V122Z',i:'M9 122V24H91V122Z',f:()=>'#cbb8d9',c:{m:['#8a3a7a','#2a0f33'],c:['#6a9ad0','#26356a'],i:['#e0b04a','#5a2f5a'],b:['#7a5ab0','#2a1a4a']},bg:()=>'<circle cx="24" cy="42" r="8" fill="#fff" opacity=".55"/>'+W('M9 24H91V26H9Z',.2)+K('M9 122V80H16V74H22V80H28V122ZM72 122V70H78V62H84V70H91V122Z',.35)+dots([[40,34],[62,32],[80,44],[34,60],[70,54],[14,64]],1.200,.9)},
+spy:{n:'مأموران مخفی',o:'M22 1H78L97 20V102L78 121H22L3 102V20Z',i:'M24 6H76L92 22V100L76 116H24L8 100V22Z',f:()=>'#b9c4c9',c:{m:['#a83248','#231018'],c:['#3f8f8a','#10282e'],i:['#c9a84a','#3a2f1a'],b:['#3f5a66','#141f26']},bg:()=>'<g fill="none" stroke="#fff" opacity=".28"><circle cx="50" cy="54" r="16"/><circle cx="50" cy="54" r="30"/><circle cx="50" cy="54" r="44"/><path d="M50 6V116M6 54H94"/></g>'+W('M50 54L88 20A52 52 0 0 1 96 54Z',.16)},
+casino:{n:'کازینو',o:'M12 1H88Q97 1 97 10V112Q97 121 88 121H12Q3 121 3 112V10Q3 1 12 1Z',i:'M14 6H86Q92 6 92 12V110Q92 116 86 116H14Q8 116 8 110V12Q8 6 14 6Z',f:()=>'#fff8ea',c:{m:['#d0323f','#5a0f1f'],c:['#2f9a6a','#0f4034'],i:['#e8b84a','#7a4a16'],b:['#b02a3a','#4a0f1a']},bg:()=>{const h='M0 3Q-4 -3 -6 1Q-7 5 0 10Q7 5 6 1Q4 -3 0 3Z',d='M0 -5L5 2L0 9L-5 2Z',p='M0 -5Q8 2 5 6Q2 8 0 5Q-2 8 -5 6Q-8 2 0 -5ZM-1 5H1L2 10H-2Z';return '<g fill="#fff" opacity=".22">'+[[16,18],[84,18],[16,46],[84,46],[16,74],[84,74],[34,14],[66,14]].map(([x,y],i)=>`<path transform="translate(${x} ${y})" d="${[h,p,d][i%3]}"/>`).join('')+'</g>'}},
+comic:{n:'شهر ابرقهرمان‌ها',o:'M5 6L95 1L97 116L3 121Z',i:'M10 11L90 6L92 111L8 116Z',f:()=>'#17111f',c:{m:['#ff5a4a','#8a1a5a'],c:['#ffd23a','#2f7fd0'],i:['#ffa63a','#c43a7a'],b:['#3f8fe0','#5a2a9a']},bg:()=>Array.from({length:7},(_,y)=>Array.from({length:9},(_,x)=>`<circle cx="${10+x*10+(y%2)*5}" cy="${10+y*8}" r="${2.800-y*.35}" fill="#fff" opacity=".35"/>`).join('')).join('')+K('M8 122V92H18V84H28V96H36V122ZM64 122V88H74V78H82V94H92V122Z',.4)},
+dock:{n:'شیکاگوی دهه بیست',o:'M3 121V22H12V12H24V1H76V12H88V22H97V121Z',i:'M8 116V27H17V17H29V6H71V17H83V27H92V116Z',f:()=>'#c9a24a',c:{m:['#a8483a','#2a1218'],c:['#5f8a9a','#1c2f42'],i:['#d9a648','#5a3a16'],b:['#5a4a42','#1f1820']},bg:()=>'<g fill="none" stroke="#fff" stroke-width=".8" opacity=".2">'+Array.from({length:14},(_,y)=>`<path d="M8 ${10+y*8}H92"/>`+Array.from({length:6},(_,x)=>`<path d="M${14+x*16+(y%2)*8} ${10+y*8}v8"/>`).join('')).join('')+'</g>'+'<path fill="#ffe9a8" opacity=".3" d="M50 6L88 116H12Z"/>'}});
+/* کمد لباس هر دنیا؛ چهره هر نقش از روی جایگاهش در سناریو ساخته می‌شود */
+const WR={
+west:{m:[['coat','#6a2f28','#d9b38a'],['suit','#2f2630','#e8dcc4','#8f1d25'],['coat','#3a3036','#8f1d25']],c:[['plaid','#4f8f9f','#f1e6cf'],['coat','#9a6a3a','#f4efe6'],['lum','#b8533a','#f1e6cf','#5a3418'],['tee','#7a9a6a','#fdeac8']],hm:[['fedora','#2a1f22','#8f1d25'],['fedora','#5a2f28','#e0b06a'],['bowler','#2a1f22','#c42f2f']],hc:[['fedora','#b98a55','#5a3418'],0,['fedora','#e0c088','#8a4a22'],0]},
+castle:{m:[['robe','#4a1f4a','#c42f5a'],['armor'],['robe','#2a1a33','#e0b04a']],c:[['robe','#3f6a9a','#f2d48a'],['tee','#9a7a4a','#fdeac8'],['robe','#4a8a6a','#f4efe6'],['armor']],hm:[0,['hood','#33203f'],0],hc:[0,['felt','#8a6a4a'],['band','#e0b04a'],0]},
+spy:{m:[['suit','#1f1c26','#f4efe6','#a83248'],['neck','#2a2630'],['coat','#3a2a30','#17111f']],c:[['suit','#33505a','#f4efe6','#2bb3b5'],['coat','#b99a6a','#23313a'],['neck','#3f6a78'],['tee','#e8e2d4','#3f8f8a']],hm:[['fedora','#1f1c26','#a83248'],0,0],hc:[0,['fedora','#a98a5a','#3a2f26'],0,['phones','#d8dfe2']]},
+casino:{m:[['bow','#17131c','#f4efe6','#d0323f']],c:[['bow','#f4efe6','#fff','#2f9a6a'],['suit','#2f6a58','#f4efe6','#e8b84a'],['wide','#d0323f','#fff8ea'],['tee','#3f5a9a','#fff8ea'],['suit','#7a4a8a','#f4efe6','#17111f']],hm:[['top','#17131c','#d0323f']],hc:[0,['bowler','#24423a','#e8b84a'],0,0,0]},
+comic:{m:[['jack','#4a1033','#ff5a4a'],['suit','#1f1626','#ff8a3a','#17111f'],['neck','#5a1a2a']],c:[['jack','#1f4f9a','#ffd23a'],['tee','#e8453a','#ffd23a'],['jack','#2f8a5a','#fff'],['plaid','#f0a03a','#fff']],hm:[0,0,0],hc:[0,0,['beanie','#e8453a','#ffd23a'],0]},
+dock:{m:[['suit','#33262e','#e8dcc4','#a8283a'],['suit','#5a5560','#17111f','#c9a24a'],['coat','#4a3a30','#e8dcc4']],c:[['suit','#5f7a86','#f4efe6','#3a2a20'],['coat','#a8875a','#33261e'],['uni','#33507a','#22365a'],['tee','#b8a27a','#5a3a24']],hm:[['fedora','#231b22','#a8283a'],['fedora','#5a5560','#c9a24a'],['cap','#3a2f2a']],hc:[0,['fedora','#8a6f48','#3a2a20'],['cap','#22365a'],['cap','#8a7a5a']]}};
+const FEM=['natasha','jadogar','memar','sirkoole'],MAS=['boss','doncapo','hannibal','gangster','cowboy','kadkhoda','rouintan','jallad'];
+const gen=(t,id,v=0)=>{const w=WR[t],sd=Object.keys(TN).find(k=>TN[k]==t),ks=Object.keys(Object.values(SC[sd].q).at(-1)),n0=ks.indexOf(id),n=(n0<0?[...id].reduce((a,c)=>a+c.charCodeAt(0),0):n0)+v*7,s=role(id).s=='m'?'m':'c',f=FEM.includes(id)||!MAS.includes(id)&&n%3==1?1:0,at=(a,i)=>a[i%a.length];
+ let H=at(w['h'+s],n)||0;if(f&&H&&['bowler','top','cap'].includes(H[0]))H=0;
+ return{k:at(['a','b','p','c','a','d'],n),f,h:f?at(['part','fringe','part','curly'],n>>1):at(['side','short','quiff','slick','curly','recede','bald'],n),hb:f?at(['long','bob','pony','bun'],n+(v>>1)):'',c:at(['#1d1512','#5a3418','#2b1d1a','#8d8792','#3a2416','#17111f','#a8662c'],n*3+v),e:s=='m'?at([4,3,4],n):at([-2,0,-3,1],n),m:s=='m'?at(['smirk','flat','frown'],n):at(['smile','flat','smile','grin'],n),b:f?'':at(['stub','thick','none','full','curl','goat','thin','thick'],n+(n>>2)),w:at(w[s],n),H:H||undefined,x:!H&&n%4==2?gl(at(['#23102d','#8a6a2e','#5a3a24'],n)):'',q:ART[id]&&id!='citizen'&&id!='mafia'&&id!='boss'?[id,72,99,.48]:0,...OV[t]?.[id]}};
+const OV={
+west:{boss:{h:'bald',c:'#4b4550',b:'curl',H:['fedora','#17131c','#c42f2f'],x:cig},cowboy:{k:'b',h:'short',c:'#5a3418',b:'thick',m:'smirk',e:1,w:['coat','#a8643a','#f1e6cf'],H:['fedora','#d9a860','#7a3a1c'],x:kerch('#c42f2f')},natasha:{h:'part',hb:'long',c:'#5a1f1a',w:['robe','#a8283a','#17111f'],H:0,x:ear('#e0b06a')},keshish:{f:0,hb:'',h:'recede',c:'#d9d5dc',b:'long',w:['robe','#1f1a22','#f4efe6'],H:0,x:gl('#8a6a2e')},ghazi:{f:0,hb:'',h:'recede',c:'#f0ebe4',b:'none',m:'flat',w:['robe','#17131c','#f4efe6'],H:0,x:gl('#23102d')},farmande:{f:0,hb:'',h:'short',b:'thick',w:['uni','#3f5f8a','#2a4064'],H:['fedora','#2a4064','#e0b06a']},sniper:{p:RIF('a'),q:0,k:'a'},rouintan:{w:['armor'],x:'',H:['fedora','#7a5a3a','#3a2416'],b:'full',q:0}},
+castle:{doncapo:{h:'slick',c:'#8d8792',b:'full',w:['fur','#5a1030','#f4efe6'],H:['crown','#e0b84a'],q:0,e:4,x:''},jadogar:{h:'part',hb:'long',c:'#17111f',w:['robe','#4a2a7a','#ff7ad0'],H:['wiz','#3a1f66','#ff7ad0'],x:''},jallad:{h:'none',w:['tee','#4a2a2a','#17111f'],H:['exec','#231a28'],m:'none',b:'none',x:'',e:5},zerehsaz:{f:0,hb:'',h:'bald',b:'full',c:'#5a3418',w:['tee','#8a5a3a','#fdeac8'],H:0},attar:{f:0,hb:'',h:'none',c:'#e8e2dc',b:'long',w:['robe','#3f7a4a','#f2d48a'],H:['turban','#5a9a5a','#f2d48a'],x:''},varith:{f:1,h:'part',hb:'long',c:'#c98a2e',b:'',w:['robe','#7a9ad0','#f2d48a'],H:['crown','#f0cc6a'],x:''},kadkhoda:{h:'none',c:'#f0ebe4',b:'long',w:['robe','#8a6a4a','#f4efe6'],H:['felt','#6a4a30'],x:''},khabarchin:{f:0,hb:'',h:'none',b:'goat',H:['hood','#4a2a3a'],w:['robe','#4a2a3a','#c42f5a'],x:''}},
+spy:{majhool:{f:0,hb:'',h:'none',c:'#222',m:'none',b:'none',w:['suit','#3a3f46','#f4efe6','#17111f'],H:['fedora','#3a3f46','#17111f'],x:mask('#17111f')+avi('#0a0a10','#8a949a')},nato:{x:avi('#17111f','#a83248')},sniper:{p:RIF('a'),k:'a',q:0},rouintan:{w:['armor'],H:0,x:''},doctor:{w:['lab','#3f8f8a','#17111f'],H:0,q:0,p:SCOPE}},
+casino:{boss:{k:'b',h:'slick',c:'#4b4550',b:'thin',e:4,m:'smirk',w:['bow','#17131c','#f4efe6','#d0323f'],H:['top','#17131c','#d0323f'],x:cig}},
+comic:{hannibal:{h:'slick',c:'#17111f',b:'goat',w:['suit','#2a1030','#ff5a4a','#17111f'],x:'<circle fill="none" stroke="#ffd23a" stroke-width="1.600" cx="57" cy="50" r="5.600"/>'},saye:{f:0,hb:'',h:'none',b:'none',m:'none',w:['neck','#1a1424'],H:['hood','#1a1424'],x:mask('#2a1f3a')},nato:{x:emask('#17111f')},ghahreman:{f:0,hb:'',h:'quiff',c:'#17111f',b:'none',m:'smirk',e:1,w:['jack','#2f6fd0','#ffd23a'],H:0,x:emask('#e8453a'),bg:cape('#e8453a')},enteghamjoo:{f:1,h:'part',hb:'pony',c:'#a8662c',b:'',w:['jack','#4a4a5a','#ff5a4a'],H:0,x:emask('#4a4a5a'),bg:cape('#2a2a3a'),e:3,m:'flat'},tarafdar:{f:0,hb:'',h:'curly',m:'grin',e:-3,w:['tee','#ffa63a','#c43a7a'],H:['beanie','#c43a7a','#ffd23a']},ranger:{f:0,hb:'',k:'a',b:'stub',w:['vest','#4a7a4a','#2a4a33'],H:['hood','#3a5f3f'],p:RIF('a'),q:0,x:''},doctor:{w:['lab','#e8453a','#2f7fd0'],H:0,q:0,p:SCOPE,x:emask('#2f8a5a')}},
+dock:{boss:{h:'recede',c:'#4b4550',b:'thin',w:['suit','#2a2028','#f4efe6','#a8283a'],H:['fedora','#17131c','#c9a24a'],x:cig},gangster:{h:'slick',b:'stub',w:['suit','#5a5560','#17111f','#c9a24a'],H:['fedora','#5a5560','#17111f'],q:['gangster',56,104,.62,-14],x:''},dozd:{f:0,hb:'',h:'none',b:'stub',w:['tee','#8a8490','#17111f'],H:['beanie','#2a2028','#17111f'],x:emask('#17111f')},sallakh:{f:0,hb:'',h:'bald',b:'curl',w:['lab','#a8283a','#5a1a22'],H:0,x:''},doctor:{H:0,w:['lab','#5f7a86','#3a2a20'],q:0,p:SCOPE},negahban:{H:['cap','#22365a'],w:['uni','#33507a','#22365a']}}};
+Object.assign(TN,{bounty:'wanted'});
+FR.wanted={n:'پوستر تحت تعقیب',o:'M4 3L20 1L48 4L80 1L96 4L97 40L95 80L97 119L70 121L40 118L16 121L3 118L5 70L3 34Z',i:'M9 9H91V113H9Z',f:()=>'#e8cf9a',c:{m:['#c98a5a','#5a2a1c'],c:['#d9bf86','#6a6a4a'],i:['#f0d08a','#8a5a2a'],b:['#a8743c','#4a2c16']},bg:()=>K('M9 9H91V12H9ZM9 110H91V113H9Z',.35)+`<g fill="#3a1f12" opacity=".5"><circle cx="13" cy="6" r="1.500"/><circle cx="87" cy="6" r="1.500"/></g>`+Array.from({length:9},(_,i)=>`<path d="M9 ${20+i*10}Q50 ${17+i*10+(i%2)*5} 91 ${20+i*10}" fill="none" stroke="#3a1f12" stroke-width=".7" opacity=".22"/>`).join('')};
+WR.wanted={m:[...WR.west.m].reverse(),c:[WR.west.c[2],WR.west.c[3],WR.west.c[0],WR.west.c[1]],hm:[WR.west.hm[1],0,WR.west.hm[2]],hc:[0,WR.west.hc[2],0,WR.west.hc[0]]};
+MAS.push('mard','bomber','shahkosh','killer','joker','gorg','dozd','yakuza');FEM.push('afsoongar','saghi','ravanpezeshk');
+Object.assign(OV.west,{
+dozd:{h:'none',b:'stub',w:['tee','#8a8490','#17111f'],H:['fedora','#3a3036','#17111f'],x:mask('#a8283a')},
+saghi:{h:'part',hb:'bun',c:'#a8662c',w:['tee','#a8283a','#f4efe6'],H:0,m:'smile',e:-2},
+joker:{f:0,hb:'',h:'none',c:'#5a3418',b:'curl',m:'grin',e:-3,k:'b',w:['tee','#d9a02e','#c42f2f'],H:['jest','#c42f2f','#e8b83a'],x:''},
+killer:{h:'none',m:'none',b:'none',e:5,w:['coat','#1d1822','#5a1a22'],H:['hood','#1d1822'],x:mask('#5a1a22')},
+gambler:{f:0,hb:'',h:'slick',b:'thin',w:['bow','#2a4a3a','#f4efe6','#c42f2f'],H:['bowler','#2a4a3a','#e0b06a']},
+hezar:{f:0,hb:'',h:'side',b:'none',x:pa('M50 27Q67 27 66 44L65 58Q62 70 50 74Z','#f4efe6')+'<circle cx="57" cy="50" r="2.600" fill="#17111f"/>'+ln('M53 66Q58 70 62 63','#c42f2f',1.700),w:['suit','#3a2a5a','#f4efe6','#e0b06a'],H:0},
+gorg:{h:'curly',c:'#3a2a24',b:'full',e:5,m:'frown',w:['fur','#4a3a34','#6a5a50'],H:0,x:''},
+mard:{h:'bald',b:'curl',w:['tee','#8a2a2a','#17111f'],H:0,x:''},yakuza:{h:'slick',c:'#17111f',b:'goat',w:['robe','#1f1a26','#c42f2f'],H:0,x:''},
+jansakht:{f:0,hb:'',b:'full',w:['lum','#8a3a2a','#f1e6cf','#3a2416'],H:0,x:pa('M38 34L54 31L55 35L39 38Z','#f4efe6')},
+bomber:{h:'curly',b:'thick',m:'grin',w:['vest','#c98a4a','#7a4a26'],H:0},shahrdar:{f:0,hb:'',h:'recede',c:'#d9d5dc',b:'thick',w:['suit','#3a3a5a','#f4efe6','#e0b06a'],H:['top','#24243a','#e0b06a'],x:''},lecter:{f:0,hb:'',w:['lab','#8f1d25','#17111f'],H:0,x:gl('#8f1d25')}});
+OV.wanted={boss:{h:'recede',c:'#8d8792',b:'full',e:4,m:'frown',w:['coat','#33262a','#c42f2f'],H:['fedora','#3a2620','#e0b06a'],x:cig},cowboy:{k:'a',h:'side',c:'#c98a2e',b:'stub',m:'smirk',w:['lum','#3f6a8a','#f1e6cf','#5a3418'],H:['fedora','#5a3a24','#e0c088'],x:kerch('#2f6a5a')},natasha:{f:1,h:'fringe',hb:'bob',c:'#17111f',b:'',w:['robe','#3a1a3a','#e0b06a'],H:0},ghazi:{f:0,hb:'',h:'curly',c:'#f0ebe4',b:'none',w:['robe','#17131c','#f4efe6'],H:0},keshish:{f:0,hb:'',h:'slick',c:'#5a3418',b:'goat',w:['robe','#2a2028','#f4efe6'],H:0},sniper:{p:RIF('b'),k:'b',q:0},rouintan:{w:['armor'],H:0,x:'',b:'thick'}};
+TH.snow={
+boss:{k:'b',h:'none',c:'#4b3a34',e:4,m:'frown',b:'full',w:['fur','#7a1f2f','#4a3228'],H:['ush','#5a1a28','#4a3228'],x:ln('M61 46L64 57','#a3583c',1.600),q:['axe',74,94,.52,10]},
+mafia:[{k:'a',h:'short',c:'#17111f',e:4,m:'smirk',b:'full',w:['lum','#c42f2f','#17111f','#17111f'],H:['beanie','#2a2430','#c42f2f'],q:['axe',74,94,.5,-8]},{k:'p',h:'bald',c:'#8a4a1c',e:4,m:'flat',b:'curl',w:['lum','#4a4450','#c42f2f','#8a4a1c'],H:['cap','#5a2a2a'],q:['saw',68,102,.5]},{k:'b',f:1,h:'part',hb:'pony',c:'#5a1f1a',e:4,m:'smirk',w:['lum','#7a1f3a','#f0b0a0','#17111f'],H:['band','#17111f'],q:['axe',74,94,.5,8]}],
+detective:{k:'a',h:'side',c:'#a8662c',e:1,m:'smirk',b:'thick',w:['lum','#2f7a8a','#fdeac8','#5a3418'],H:['ush','#3a5a6a','#c9a87a'],q:['detective',72,93,.54]},
+doctor:{k:'p',f:1,h:'fringe',hb:'bob',c:'#5a3418',e:-2,m:'smile',w:['lum','#f4efe6','#d0485a','#d0485a'],H:['beanie','#d0485a','#fff'],q:['doctor',72,101,.44]},
+citizen:[{k:'a',h:'side',c:'#a8662c',e:-2,m:'smile',b:'full',w:['lum','#3f7fc0','#fdeac8','#5a3418'],H:['beanie','#e0a03a','#fff'],q:['log',70,103,.5]},{k:'b',f:1,h:'part',hb:'long',c:'#3a2416',e:-2,m:'smile',w:['lum','#3f8a5a','#fdeac8','#5a3418'],H:['beanie','#f4efe6','#3f8a5a']},{k:'p',h:'none',c:'#f0ebe4',e:-3,m:'smile',b:'long',w:['lum','#c9702f','#fdeac8','#3a2416'],H:['ush','#7a5a3a','#e8dcc8'],p:TEA},{k:'a',h:'curly',c:'#17111f',e:-2,m:'grin',b:'stub',w:['fur','#4a6a9a','#e8dcc8'],q:['saw',68,102,.48]},{k:'b',f:1,h:'fringe',hb:'bun',c:'#c98a2e',e:-1,m:'smile',w:['fur','#a84a6a','#fff'],x:gl('#5a3a24')},{k:'b',h:'recede',c:'#8d8792',e:0,m:'flat',b:'thick',w:['lum','#8a7a3a','#fdeac8','#17111f'],H:['fedora','#5a6a3a','#c42f2f'],q:['negahban',72,95,.5]}]};
+TH.ops.terror={k:'a',h:'mohawk',c:'#17111f',e:5,m:'grin',b:'goat',w:['vest','#6a3a30','#2b1c1a'],x:avi('#17111f','#e5483d'),q:['terror',70,98,.52]};
+TH.ops.cowboy={k:'b',h:'short',c:'#5a3418',e:1,m:'smirk',b:'thick',w:['coat','#8a6a3a','#f1e6cf'],H:['fedora','#d9b070','#5a3418'],x:kerch('#c42f2f'),q:['cowboy',72,97,.52]};
+const pic=(id,v=0)=>{const t=th(),l=TH[t]?.[id]||(WR[t]?gen(t,id,v):PO[id]||(R[id]?gen('dock',id,v):auto(id))),o=Array.isArray(l)?l[v%l.length]:l;return arch(role(id).s,fig(o))};
+const BACK=()=>arch('b',`<g transform="translate(0 -3)">${ln('M50 30L74 58L50 90L26 58Z','#ffffff66',1.5)}${ln('M50 38L66 58L50 80L34 58Z','#ffffff44',1.2)}</g>`+'<path class="l" d="M60 40A26 26 0 1 0 76 84A22 22 0 1 1 60 40Z"/><circle class="g" cx="68" cy="58" r="3"/><circle class="l" cx="78" cy="68" r="2"/>');
+
+/* ---------- نقش‌ها ---------- */
+const R={
+boss:{n:'رئیس مافیا',s:'m',t:'شلیک شب با اوست و استعلامش برای کارآگاه منفی است. تیر تک‌تیرانداز روی او اثر ندارد. در سناریوی بازپرس، یک بار می‌تواند با فدا کردن یک یار سوداگری کند.'},
+don:{n:'دن مافیا',s:'m',t:'استعلامش منفی است. یک بار با «رأی خیانت» یک رأی به هدف یکی از نماینده‌ها اضافه یا از آن کم می‌کند.'},
+godfather:{n:'پدرخوانده',s:'m',t:'یک جلیقه دارد و تیر اول لئون به او اثر نمی‌کند. به جای شلیک می‌تواند با «حس ششم» نقش دقیق کسی را حدس بزند و او را سلاخی کند. سیو پزشک جلوی سلاخی را نمی‌گیرد.'},
+mafia:{n:'مافیا ساده',s:'m',t:'توانایی ویژه ندارد. شب‌ها با تیم بیدار می‌شود و در انتخاب هدف مشورت می‌دهد.'},
+nato:{n:'ناتو',s:'m',t:'یک بار در بازی نقش دقیق یک شهروند را حدس می‌زند. اگر درست باشد، آن فرد خارج می‌شود و سیو پزشک هم کمکی نمی‌کند.'},
+shayad:{n:'شیاد',s:'m',t:'هر شب دنبال کارآگاه می‌گردد. اگر او را درست پیدا کند، استعلام آن شبِ کارآگاه منفی می‌شود.'},
+gerogan:{n:'گروگان‌گیر',s:'m',t:'هر شب توانایی یک نفر را می‌گیرد، مگر اینکه نگهبان از او محافظت کرده باشد. جدا از تیم بیدار می‌شود.'},
+mozakere:{n:'مذاکره‌کننده',s:'m',t:'بعد از خروج یک مافیا، یک شب به جای شلیک با یک نفر مذاکره می‌کند. فقط شهروند ساده یا زره‌پوشی که هنوز زره دارد به مافیا می‌پیوندد.'},
+hacker:{n:'هکر',s:'m',t:'هر شب نقش یک نفر را حدس می‌زند. اگر درست باشد، توانایی آن فرد همان شب از کار می‌افتد.'},
+yaghi:{n:'یاغی',s:'m',t:'با خروج دن یا هکر فعال می‌شود و می‌تواند در روز یک نفر را با خودش بیرون ببرد؛ به جز محافظ و کسی که محافظ از او مراقبت کرده.'},
+saul:{n:'ساول گودمن',s:'m',t:'بعد از خروج یک مافیا، یک بار به جای شلیک یک شهروند ساده را می‌خرد. اگر هدف نقش‌دار باشد، خرید می‌سوزد و آن شب شلیک هم ندارند.'},
+matador:{n:'ماتادور',s:'m',t:'هر شب توانایی یک نفر را می‌گیرد. نمی‌تواند دو شب پشت سر هم سراغ یک نفر برود.'},
+lecter:{n:'دکتر لکتر',s:'m',t:'هر شب یکی از اعضای مافیا را از تیر تک‌تیرانداز نجات می‌دهد.'},
+citizen:{n:'شهروند ساده',s:'c',t:'توانایی شبانه ندارد. سلاحش حرف زدن، گوش دادن و رأی دادن است.'},
+doctor:{n:'پزشک',s:'c',t:'هر شب یک نفر را نجات می‌دهد. خودش را در کل بازی دو بار می‌تواند نجات دهد.',self:2},
+watson:{n:'دکتر واتسون',s:'c',t:'هر شب یک نفر را نجات می‌دهد. خودش را فقط یک بار می‌تواند نجات دهد.',self:1},
+detective:{n:'کارآگاه',s:'c',t:'هر شب استعلام یک نفر را می‌گیرد. مافیا مثبت است؛ رئیس مافیا منفی نشان داده می‌شود.'},
+sniper:{n:'تک‌تیرانداز',s:'c',t:'یک تیر دارد. اگر مافیا را بزند مافیا خارج می‌شود، اگر شهروند را بزند خودش. تیر به رئیس مافیا بی‌اثر است.'},
+bazpors:{n:'بازپرس',s:'c',t:'یک شب دو نفر را برای بازپرسی انتخاب می‌کند. اگر صبح هر دو در بازی باشند، بازپرسی برگزار می‌شود؛ وگرنه توانایی‌اش حفظ می‌شود.'},
+mohaghegh:{n:'محقق',s:'c',t:'هر شب خودش را به یک نفر گره می‌زند. اگر آن فرد ناتو یا شیاد باشد و محقق از بازی برود، او را هم با خودش می‌برد.'},
+rouintan:{n:'رویین‌تن',s:'c',t:'با شلیک شب کشته نمی‌شود، ولی با رأی یا ناتویی خارج می‌شود. سوداگری با او ممکن است.'},
+zereh:{n:'زره‌پوش',s:'c',t:'تا وقتی زره دارد شلیک شب به او اثر نمی‌کند. بار اول که رأی خروج بیاورد فقط زره‌اش می‌افتد.'},
+reporter:{n:'خبرنگار',s:'c',t:'از شب مذاکره به بعد بیدار می‌شود و می‌پرسد با یک نفر مذاکره شده است یا نه.'},
+takavar:{n:'تکاور',s:'c',t:'فقط شبی که مافیا به او شلیک کند می‌تواند یک تیر بزند. اگر مافیا را بزند، مافیا خارج می‌شود و خودش می‌ماند. تیر به رئیس مافیا بی‌اثر است و هر دو می‌مانند. اگر شهروند را بزند، خودش خارج می‌شود. سیو پزشک روی نتیجه تیر او اثر ندارد.'},
+tofangdar:{n:'تفنگدار',s:'c',t:'شب‌ها تفنگ جنگی یا مشقی پخش می‌کند. گیرنده نوع تفنگ را نمی‌داند و فقط روز بعد می‌تواند شلیک کند. به خودش فقط مشقی می‌دهد.'},
+negahban:{n:'نگهبان',s:'c',t:'هر شب از یک یا دو نفر در برابر گروگان‌گیر یا دزد محافظت می‌کند. در روز یک زره دارد: بار اول که رأی خروج بیاورد می‌ماند.'},
+rahnama:{n:'راهنما',s:'c',t:'هر شب یک نفر را انتخاب می‌کند. اگر شهروند باشد، بیدار می‌شود و یک استعلام می‌گیرد. اگر مافیا باشد، راهنما را می‌شناسد. انتخاب تکراری پشت سر هم ممنوع است.'},
+min:{n:'مین‌گذار',s:'c',t:'یک بار جلوی یک نفر مین می‌گذارد. اگر مافیا به او شلیک کند و مین را خنثی نکرده باشد، یک مافیا هم فدا می‌شود.'},
+mohafez:{n:'محافظ',s:'c',t:'هر شب از یک نفر در برابر ترور یاغی محافظت می‌کند. خودش هم در برابر ترور ایمن است.'},
+vakil:{n:'وکیل',s:'c',t:'یک بار در بازی وکالت یک نفر را می‌گیرد؛ آن فرد روز بعد به دفاعیه نمی‌رود.'},
+sarbaz:{n:'سرباز',s:'c',t:'یک تیر دارد که شب به یک نفر می‌دهد. اگر گیرنده مافیا باشد، سرباز خارج می‌شود. اگر شهروند باشد، او می‌تواند شلیک کند.'},
+leon:{n:'لئون حرفه‌ای',s:'c',t:'یک جلیقه و دو تیر دارد. اگر به شهروند شلیک کند خودش خارج می‌شود.'},
+kane:{n:'همشهری کین',s:'c',t:'یک بار یک نفر را نشان می‌دهد. اگر مافیا باشد، صبح سایدش اعلام می‌شود و کین شب بعد از بازی می‌رود.'},
+constantine:{n:'کنستانتین',s:'c',t:'یک بار یک بازیکن خارج‌شده را برمی‌گرداند؛ به جز کسی که سلاخی شده یا نقشش فاش شده.'},
+nostra:{n:'نوستراداموس',s:'i',t:'شب معارفه سه نفر را نشان می‌دهد و تعداد مافیاهایشان را می‌شنود، بعد ساید انتخاب می‌کند. اگر دو مافیا بود باید با مافیا باشد. از شلیک شب در امان است.'}};
+
+Object.assign(R,{
+terror:{n:'تروریست',s:'m',t:'اگر در روز با رأی یا تفنگ خارج شود، یک نفر را با خودش می‌برد. کابوی می‌تواند خودش را فدای آن نفر کند.'},
+cowboy:{n:'کابوی',s:'c',t:'در روز و قبل از رأی‌گیری می‌تواند با یک نفر دوئل کند؛ هر دو خارج می‌شوند و شب می‌شود. معمولاً از روز سوم آزاد است. می‌تواند خودش را فدای هدف تروریست هم بکند.'},
+natasha:{n:'ناتاشا',s:'m',t:'هر شب یک نفر را سایلنت می‌کند. آن نفر روز بعد حرف نمی‌زند.'},
+kharabkar:{n:'خرابکار',s:'m',t:'شب‌ها تفنگ یک نفر را خراب می‌کند. اگر تفنگ جنگی باشد و شلیک کند، خود صاحب تفنگ خارج می‌شود.'},
+framason:{n:'فراماسون',s:'c',t:'شب‌ها یک نفر را بیدار می‌کند تا حلقه شهروندی بسازد. اگر مافیا بیدار کند، خودش و حلقه‌اش خارج می‌شوند.'},
+keshish:{n:'کشیش',s:'c',t:'نقش مقابل ناتاشاست. دو بار می‌تواند یک نفر را از سایلنت دربیاورد.'},
+ghazi:{n:'قاضی',s:'c',t:'یک بار می‌تواند نتیجه رأی‌گیری روز را باطل کند. برای خروج خودش نمی‌تواند.'},
+farmande:{n:'فرمانده',s:'c',t:'وقتی تک‌تیرانداز شلیک می‌کند، تیر را تأیید یا لغو می‌کند. اگر لغو کند، تیر به خود تک‌تیرانداز برمی‌گردد.'},
+doncapo:{n:'دن کاپو',s:'m',t:'شلیک شب با اوست و استعلامش منفی است. یک پادزهر دارد و زهر عطار به او اثر نمی‌کند. یک بار می‌تواند سوداگری کند (شهروند ساده یا مظنون).'},
+jadogar:{n:'جادوگر',s:'m',t:'هر شب یک نفر را جادو می‌کند و توانایی‌اش به خودش برمی‌گردد: زره‌ساز به خودش زره می‌دهد، عطار خودش را مسموم می‌کند و استعلام کارآگاه منفی می‌شود.'},
+jallad:{n:'جلاد',s:'m',t:'یک بار به جای شلیک، نقش دقیق یک نفر را حدس می‌زند. اگر درست باشد، آن فرد در هر شرایطی خارج می‌شود.'},
+khabarchin:{n:'خبرچین',s:'m',t:'جاسوس تیم مافیاست. اگر کدخدا بیدارش کند، به عنوان شهروند وارد حلقه می‌شود.'},
+zerehsaz:{n:'زره‌ساز',s:'c',t:'هر شب به یک نفر زره می‌دهد تا از شلیک مافیا در امان باشد. به خودش فقط یک بار می‌تواند بدهد.',self:1},
+attar:{n:'عطار',s:'c',t:'یک بار به یک نفر زهر می‌دهد. شب بعد تصمیم می‌گیرد پادزهر بدهد یا نه؛ اگر ندهد، آن فرد خارج می‌شود. زهر روی دن اثر ندارد.'},
+varith:{n:'وارث',s:'c',t:'شب معارفه یک نفر را انتخاب می‌کند. اگر آن فرد خارج شود و کارآگاه، زره‌ساز یا عطار باشد، نقشش به وارث می‌رسد.'},
+maznoun:{n:'مظنون',s:'c',t:'شهروند است، ولی استعلامش برای کارآگاه مثبت می‌شود.'},
+kadkhoda:{n:'کدخدا',s:'c',t:'در طول بازی دو نفر را بیدار می‌کند تا حلقه شهروندی بسازد. اگر مافیایی جز خبرچین را بیدار کند، خودش و حلقه‌اش خارج می‌شوند.'},
+majhool:{n:'مجهول',s:'i',t:'ساید تو شب معارفه معلوم می‌شود. ناتو به یک نفر پیشنهاد ریاست می‌دهد: اگر قبول کند، نقش قبلی او به تو می‌رسد؛ اگر رد کند، تو رئیس مافیا می‌شوی.'},
+hannibal:{n:'هانیبال',s:'m',t:'شب معارفه به یک نفر پیشنهاد ریاست مافیا می‌دهد. شب‌ها یک شهروند ساده را نشان می‌کند و اگر خودش در روز خارج شود، او را هم می‌برد.'},
+saye:{n:'مافیا سایه',s:'m',t:'تنها بیدار می‌شود و با «آینه» توانایی یک نفر را به خودش برمی‌گرداند، مگر اینکه قهرمان از او محافظت کرده باشد.'},
+tarafdar:{n:'طرفدار',s:'i',t:'ساید تو شب معارفه معلوم می‌شود. اگر کسی پیشنهاد هانیبال را قبول کند، نقش او به تو می‌رسد؛ اگر رد کند یا خودت انتخاب شوی، رئیس مافیا می‌شوی.'},
+ghahreman:{n:'قهرمان',s:'c',t:'هر شب قبل از مافیا سایه بیدار می‌شود و از توانایی یک نفر در برابر آینه محافظت می‌کند.'},
+enteghamjoo:{n:'انتقام‌جو',s:'c',t:'وقتی مافیا به او شلیک کند، به اسنایپر تبدیل می‌شود و یک تیر برای انتقام دارد.'},
+memar:{n:'معمار',s:'c',t:'شب دو نفر را برای «کارت معمار» انتخاب می‌کند. روز بعد آن دو دفاع می‌کنند و بین‌شان رأی مرگ گرفته می‌شود. خودش نمی‌تواند شروع‌کننده رأی باشد.'},
+ranger:{n:'اسنایپر الیت',s:'c',t:'یک تیر دارد. اگر مافیا را بزند مافیا خارج می‌شود، اگر شهروند را بزند خودش. تیر به رئیس مافیا بی‌اثر است.'},
+sallakh:{n:'سلاخ',s:'m',t:'هر کدام یک بار: جسد کشته شب را می‌سوزاند تا سایدش اعلام نشود، یا به جای شلیک، نقش دقیق یک نفر را حدس می‌زند.'},
+gangster:{n:'گنگستر',s:'m',t:'شب‌ها تنها بیدار می‌شود و تفنگ پخش می‌کند. تفنگ جنگی را فقط به شهروندها می‌تواند بدهد؛ به خودش یا یارانش فقط مشقی.'},
+dozd:{n:'دزد',s:'m',t:'هر شب دو نفر را نشان می‌دهد. توانایی نفر اول، به جای هدف خودش، روی نفر دوم اجرا می‌شود. نگهبان جلوی او را می‌گیرد.'},
+dexter:{n:'دکستر',s:'c',t:'پزشک قانونی و نقش مقابل سلاخ است. یک بار می‌تواند جسد را افشا کند؛ اگر همان شب سلاخ جسد را بسوزاند، نقشه‌اش خراب می‌شود.'},
+kkhosoosi:{n:'کارآگاه خصوصی',s:'c',t:'شب‌ها درباره یک نفر استعلام می‌گیرد. جزئیاتش را گرداننده بگوید.'},
+sirkoole:{n:'سیرکوله',s:'c',t:'متخصص صحنه جرم است. هر شب می‌تواند به خانه یک نفر برود، ولی اگر وارد خانه مافیا شود کشته می‌شود.'},
+bazres:{n:'بازرس',s:'c',t:'شب‌ها یک نفر را بازرسی می‌کند. جزئیاتش را گرداننده بگوید.'}});
+
+Object.assign(R,{
+afsoongar:{n:'افسونگر',s:'m',t:'دو بار در بازی روی یک شهروند کلمه می‌گذارد. اگر آن فرد در روز آن کلمه را بگوید، خارج می‌شود.'},
+vakilm:{n:'وکیل مافیا',s:'m',t:'هر شب یکی از مافیاها را انتخاب می‌کند تا استعلام آن شبش برای کارآگاه منفی شود.'},
+mard:{n:'مرد قوی',s:'m',t:'یک بار به جای رئیس شلیک می‌کند. تیرش از هر محافظت و سیو و زرهی رد می‌شود.'},
+yakuza:{n:'یاکوزا',s:'m',t:'یک بار یک نفر را نشان می‌دهد. آن فرد مافیا می‌شود و یاکوزا از بازی می‌رود.'},
+jasoos:{n:'جاسوس',s:'m',t:'یار مافیاست. اگر فراماسون بیدارش کند، مرگ ماسونی اتفاق نمی‌افتد و وارد حلقه می‌شود.'},
+shahkosh:{n:'شاه‌کش',s:'m',t:'یک بار نقش دقیق یک نفر را حدس می‌زند. اگر درست باشد، آن فرد خارج می‌شود و سیو اثر ندارد.'},
+saghi:{n:'ساقی',s:'c',t:'شب‌ها یک نفر را مست می‌کند و توانایی‌اش از کار می‌افتد یا برعکس می‌شود. دو شب پشت سر هم نمی‌تواند سراغ یک نفر برود.'},
+shahrdar:{n:'شهردار',s:'c',t:'در روز می‌تواند رأی‌گیری را لغو کند یا مستقیم حکم خروج یکی از متهم‌ها را بدهد. تعداد دفعاتش را گرداننده تعیین می‌کند.'},
+jansakht:{n:'جان‌سخت',s:'c',t:'از اولین شلیک شب مافیا جان سالم به در می‌برد. می‌تواند از گرداننده بخواهد استعلام خارج‌شده‌ها را اعلام کند.'},
+ravanpezeshk:{n:'روانپزشک',s:'c',t:'یک بار در بازی دو نفر را برای یک روز ساکت می‌کند.'},
+bomber:{n:'بمبر',s:'c',t:'وقتی خارج شود، دو نفر کناری‌اش را هم با خودش می‌برد.'},
+radgir:{n:'ردگیر',s:'c',t:'هر شب یک نفر را دنبال می‌کند تا بفهمد آن شب سراغ چه کسی رفته است.'},
+ahangar:{n:'آهنگر',s:'c',t:'شب‌ها برای یک نفر زره می‌سازد. جزئیاتش را گرداننده بگوید.'},
+killer:{n:'کیلر',s:'i',t:'تنها بازی می‌کند و هر شب می‌تواند یک نفر را بزند. شب‌ها فقط با تیر مرد قوی کشته می‌شود. اگر همه مافیاها خارج شوند یا مافیا و شهر برابر شوند و هنوز زنده باشد، برنده است.'},
+joker:{n:'جوکر',s:'i',t:'توانایی شبانه ندارد. اگر در روز با رأی خارج شود یا به سه نفر آخر برسد، تنها برنده بازی است.'},
+gambler:{n:'قمارباز',s:'i',t:'شب‌ها با یک نفر قمار می‌کند. ببرد آن فرد خارج می‌شود، ببازد خودش. اگر با رأی روز خارج شود یا به سه نفر آخر برسد، برنده است.'},
+hezar:{n:'هزارچهره',s:'i',t:'نقش کسی را که با رأی خارج می‌شود ۲۴ ساعت به دست می‌آورد و کاری که روی او انجام شود به خود طرف برمی‌گردد. اگر به سه نفر آخر برسد برنده است.'},
+gorg:{n:'گرگ‌نما',s:'i',t:'هر سه شب یک بار یک نفر را به گرگ تبدیل می‌کند. وقتی گرگ‌ها دست‌کم نصف بازیکن‌ها شوند، برنده است.'}});
+R.dozd.t='هر شب دو نفر را نشان می‌دهد. توانایی نفر اول، به جای هدف خودش، روی نفر دوم اجرا می‌شود. نفر اول را دو شب پشت سر هم نمی‌تواند تکرار کند. در کلاسیک پیشرفته، مافیا و دزد همدیگر را نمی‌شناسند، استعلامش منفی است و در شمارش جزو شهر حساب می‌شود.';
+R.mohafez.t='هر شب از یک نفر در برابر ترور (یاغی یا تروریست) محافظت می‌کند. خودش هم در برابر ترور ایمن است.';
+
+Object.assign(R,{
+tyler:{n:'تایلر',s:'c',t:'یار فراماسون است. شب معارفه با او بیدار می‌شود و هم را می‌شناسند. شب‌ها درباره انتخاب مشورت می‌دهد، ولی حرف آخر با فراماسون است. اگر فراماسون خارج شود، تایلر جایش را می‌گیرد.'},
+ghomar:{n:'قمارباز',s:'m',t:'از تیم مافیاست. شب‌ها با یک نفر سنگ، کاغذ، قیچی بازی می‌کند. ببرد آن فرد خارج می‌شود، ببازد خودش. اگر مساوی شود، شب بعد دوباره فرصت دارد.'},
+jarrah:{n:'جراح',s:'m',t:'پزشک مافیاست. هر شب یکی از مافیاها را از تیر شهر نجات می‌دهد. خودش را فقط یک بار می‌تواند نجات دهد.',self:1},
+mashoogheh:{n:'معشوقه',s:'m',t:'هر وقت از بازی خارج شود، مافیا شب بعد یک شلیک اضافه دارد.'},
+sharlatan:{n:'شارلاتان',s:'m',t:'دو بار در بازی یک نفر را انتخاب می‌کند. اگر کارآگاه همان شب استعلام او را بگیرد، جواب برعکس گفته می‌شود.'},
+jalb:{n:'جلب',s:'m',t:'یک شب یک نفر را انتخاب می‌کند تا رأی‌های فردایش حساب نشود. هر روز هم در خواب نیم‌روزی به یک نفر یک رأی اضافه می‌دهد.'},
+ravani:{n:'روانی',s:'m',t:'نقش مقابل روانشناس است. هر شب یک نفر را انتخاب می‌کند؛ اگر همان نفر شلیک روانشناس را تأیید کرده باشد، خودش خارج می‌شود.'},
+kkm:{n:'کارآگاه خصوصی مافیا',s:'m',t:'هر شب می‌پرسد یک نفر کیلر هست یا نه.'},
+dastkaj:{n:'دست‌کج',s:'c',t:'یک بار توانایی یک نفر را تا آخر بازی از بین می‌برد. روی کارآگاه و مستقل‌ها اثر ندارد و فرصتش می‌سوزد.'},
+gourkan:{n:'گورکن',s:'c',t:'چند بار در بازی می‌تواند گورکنی کند. صبح، نقش همه خارج‌شده‌ها بدون ترتیب اعلام می‌شود.'},
+dandan:{n:'دندانپزشک',s:'c',t:'هر شب یک نفر را برای روز بعد سایلنت می‌کند. آن فرد هنوز می‌تواند رأی بدهد. دو شب پشت سر هم یک نفر را نمی‌تواند انتخاب کند.'},
+kalantar:{n:'کلانتر',s:'c',t:'هر شب می‌تواند به یک نفر شلیک کند. مافیا اگر سیو نشده باشد خارج می‌شود. اگر شهروند باشد، خود کلانتر خارج می‌شود.'},
+gardan:{n:'گردن‌کلفت',s:'c',t:'اگر شب تیر بخورد، صبح نقشش اعلام می‌شود، ولی تا آخر همان روز در بازی می‌ماند و بعد خارج می‌شود.'},
+ravanshenas:{n:'روانشناس',s:'c',t:'یک نفر را برای شلیک و یک نفر را برای تأیید انتخاب می‌کند. اگر نفر دوم تأیید کند، شلیک انجام می‌شود. اگر رد کند، تیر به خود روانشناس برمی‌گردد.'},
+eynaksaz:{n:'عینک‌ساز',s:'c',t:'چند عینک دارد و شب‌ها به بازیکن‌ها می‌دهد. گیرنده اگر شهروند باشد یک استعلام می‌گیرد، اگر مافیا باشد یک نفر را ردگیری می‌کند.'},
+ankaboot:{n:'عنکبوت',s:'c',t:'یک یا دو تار دارد. دو نفر را به هم می‌بافد؛ هر کدام خارج شود، دیگری هم با او می‌رود.'},
+khaen:{n:'شهروند خائن',s:'c',t:'اگر مافیا به او شلیک کند و پزشک نجاتش ندهد، خارج نمی‌شود و از همان لحظه عضو مافیاست.'},
+khabgard:{n:'خوابگرد',s:'c',t:'یک شب می‌تواند خوابگردی کند. آن شب مافیا بیدار نمی‌شود، ولی خودش صبح از بازی می‌رود.'},
+jack:{n:'جک گنجشکه',s:'i',t:'هر شب یک نفر تازه را طلسم می‌کند. هر وقت آن فرد خارج شود، جک هم با او می‌رود. جز این، نه با شلیک شب خارج می‌شود نه با رأی. اگر همه مافیاها بروند یا جک به سه نفر آخر برسد، برنده است.'},
+zodiac:{n:'زودیاک',s:'i',t:'شب‌های زوج به یک نفر شلیک می‌کند. خودش با شلیک شب نمی‌میرد. اگر به محافظ شلیک کند، خودش خارج می‌شود. اگر به دو نفر آخر برسد برنده است.'},
+sherlock:{n:'شرلوک هولمز',s:'i',t:'دو شب اول با شلیک نمی‌میرد. از شب دوم یک بار می‌تواند یک نفر را سلاخی کند و با نقش و تیم او بازی را ادامه دهد.'},
+neron:{n:'نرون',s:'i',t:'هر شب نام یک نفر را وارد لیستش می‌کند. اگر پزشک همان شب آن فرد را نجات دهد، وارد لیست نمی‌شود. یک بار می‌تواند لیست را بسوزاند و همه افراد لیست خارج می‌شوند.'},
+arson:{n:'آرسونیست',s:'i',t:'هر شب یک نفر را نفتی می‌کند و خودش هم نفتی می‌شود. اگر یک شب کسی را نفتی نکند، نفت خودش پاک می‌شود. شب‌های بعد می‌تواند همه نفتی‌ها را آتش بزند.'},
+sandika:{n:'سندیکا',s:'i',t:'مافیا، جاسوس، پزشک، کارآگاه و کیلر را می‌شناسد و شب‌ها با شلیک نمی‌میرد. در رأی‌گیری دوم می‌تواند یک نفر از لیست سیاهش را حذف کند. اگر به سه نفر آخر برسد برنده است.'},
+farari:{n:'فراری',s:'i',t:'توانایی ندارد. فقط باید تا آخر بازی زنده بماند؛ آن وقت کنار تیم برنده، او هم برنده است.'}});
+R.gambler={n:'گمبلر',s:'i',t:'با ۵ سکه شروع می‌کند. هر شب با یک نفر سنگ، کاغذ، قیچی بازی می‌کند. ببرد آن فرد خارج می‌شود، ببازد ۲ سکه و مساوی شود ۱ سکه از دست می‌دهد. سکه‌هایش تمام شود خارج می‌شود. اگر با رأی روز برود یا به سه نفر آخر برسد، برنده است.'};
+R.ahangar.t='یک زره دارد و هر شب آن را به یک نفر می‌دهد. زره جلوی شلیک، رأی و ترور را می‌گیرد؛ حتی تیر مرد قوی را.';
+R.ghazi.t='یک بار در بازی، بعد از دفاعیه، می‌تواند رأی‌گیری را لغو کند یا خودش یکی از متهم‌ها را خارج کند. اگر خودش متهم باشد نمی‌تواند.';
+MAS.push('jack','zodiac','sherlock','neron','arson','sandika','farari','kalantar','gardan','tyler','framason','ghomar');FEM.push('mashoogheh','ankaboot','dandan','eynaksaz');
+Object.assign(OV.west,{
+framason:{f:0,hb:'',h:'recede',c:'#8d8792',b:'full',w:['suit','#24405a','#f4efe6','#e0b06a'],H:['top','#1d3044','#e0b06a'],x:''},
+tyler:{k:'a',f:0,hb:'',h:'curly',c:'#a8662c',b:'none',m:'smile',e:-2,w:['suit','#24405a','#f4efe6','#e0b06a'],H:['bowler','#1d3044','#e0b06a'],x:''},
+ghomar:{k:'b',f:0,hb:'',h:'slick',c:'#17111f',b:'curl',m:'smirk',w:['bow','#5a1a22','#f4efe6','#17131c'],H:['fedora','#17131c','#c42f2f'],x:cig},
+jarrah:{h:'bald',b:'stub',w:['lab','#6a2f38','#17111f'],H:0,x:mask('#c9b6b0')},
+mashoogheh:{h:'fringe',hb:'long',c:'#c98a2e',m:'smirk',w:['robe','#c42f5a','#17111f'],H:0,x:ear('#e0b06a')},
+sharlatan:{f:0,hb:'',h:'none',b:'curl',c:'#17111f',w:['bow','#4a2a5a','#f4efe6','#17131c'],H:['top','#33203f','#e0b06a'],x:''},
+ravani:{f:0,hb:'',h:'curly',c:'#8d8792',b:'stub',m:'grin',e:5,H:0,x:gl('#c42f2f')},
+kalantar:{f:0,hb:'',k:'b',h:'short',b:'thick',c:'#8d8792',m:'flat',w:['coat','#7a5a34','#f4efe6'],H:['fedora','#c9a066','#5a3418'],x:kerch('#2f5f8a')},
+gardan:{k:'b',h:'bald',b:'thick',c:'#17111f',w:['tee','#c98a3a','#7a4a1c'],H:0,x:''},
+khabgard:{f:0,hb:'',h:'none',c:'#a8662c',e:-3,m:'flat',b:'none',w:['robe','#7a9ad0','#f4efe6'],H:['beanie','#5a78b8','#fff'],x:''},
+khaen:{f:0,hb:'',x:pa('M50 27Q67 27 66 44L65 58Q62 70 50 74Z','#5a1a22','opacity=".55"'),H:0},
+jack:{k:'a',f:0,hb:'',h:'quiff',c:'#c98a2e',b:'stub',m:'smirk',w:['robe','#3a5a4a','#e0b06a'],H:0,x:'',q:['jack',74,88,.5]},
+zodiac:{f:0,hb:'',h:'none',m:'none',b:'none',e:5,w:['robe','#24305a','#e0b06a'],H:['hood','#1a2244'],x:mask('#3a4a80')},
+sherlock:{k:'p',f:0,hb:'',h:'side',c:'#3a2416',b:'none',m:'flat',w:['coat','#6a7a5a','#f4efe6'],H:['bowler','#5a6a4a','#3a2416'],x:'',q:['sherlock',72,96,.48]},
+neron:{k:'a',f:0,hb:'',h:'curly',c:'#8a4a1c',b:'none',m:'smirk',e:4,w:['robe','#f4efe6','#c42f2f'],H:['band','#e0b84a'],x:''},
+arson:{k:'b',f:0,hb:'',h:'none',b:'stub',m:'grin',e:4,w:['tee','#d9622e','#3a2416'],H:['beanie','#3a3036','#d9622e'],x:''},
+sandika:{k:'p',f:0,hb:'',h:'none',c:'#d9d5dc',b:'full',m:'flat',e:4,w:['suit','#2a1f3a','#f4efe6','#8a5ab0'],H:['top','#1d1528','#8a5ab0'],x:gl('#8a5ab0')},
+farari:{k:'a',f:0,hb:'',h:'short',c:'#5a3418',b:'stub',m:'grin',e:-3,w:['lum','#e8e2d4','#3a3a44','#3a3a44'],H:['beanie','#e8e2d4','#3a3a44'],x:''}});
+Object.assign(OV.wanted,{mohafez:{f:0,hb:'',h:'short',b:'full',c:'#5a3418',w:['armor'],H:0,x:''},vakilm:{f:0,hb:'',h:'slick',c:'#17111f',b:'goat',w:['suit','#2f2630','#e8dcc4','#8f1d25'],H:0,x:gl('#e0b06a')},terror:{f:0,hb:'',h:'mohawk',b:'goat',c:'#17111f',m:'grin',w:['coat','#5a2a22','#e0b06a'],H:0}});
+/* قاعده‌های خاص یک سناریو */
+const OVS={bounty:{sniper:{o:0},keshish:{o:0,m:2}}};
+const RT={bounty:{
+keshish:'نقش مقابل ناتاشاست. هر شب می‌تواند چند نفر را از سایلنت نجات دهد؛ تعدادش به نفرات زنده بستگی دارد. اگر ناتاشا خود او را انتخاب کند، ناتاشا سایلنت می‌شود.',
+sniper:'هر شب می‌تواند شلیک کند. اگر مافیا را بزند مافیا خارج می‌شود، اگر شهروند را بزند خودش. تیر به رئیس مافیا بی‌اثر است.',
+mohafez:'هر شب از یک نفر محافظت می‌کند تا فردا در برابر ترور زره داشته باشد. خودش هم ایمن است.',
+terror:'اگر در روز با رأی، تفنگ یا حکم قاضی خارج شود، یک نفر را با خودش می‌برد. روز اول هنوز فعال نیست. تیم کسی که برده اعلام نمی‌شود.',
+ghazi:'یک بار در بازی، در خواب نیم‌روزی و بعد از دفاعیه، تصمیم می‌گیرد: رأی‌گیری دوم انجام شود، دادگاه لغو شود، یا خودش یکی از متهم‌ها را خارج کند. کسی که با حکم او برود وصیت ندارد.'}};
+const MULTI=['citizen','mafia'],one=c=>{for(const k in c)if(!MULTI.includes(k)&&c[k]>1)c[k]=1};
+const sk=()=>S.G?base():S.sc in SC?S.sc:S.my[S.sc]?.base,rt=id=>RT[sk()]?.[id]||role(id).t;
+/* ---------- سناریوها ---------- */
+const C=s=>Object.fromEntries(s.split(' ').map(x=>{const[a,b]=x.split('*');return[a,+(b||1)]}));
+const SC={
+bazpors:{n:'بازپرس',d:'سوداگری رئیس مافیا در برابر بازپرسی و گره محقق.',q:{10:C('boss nato shayad detective doctor mohaghegh bazpors rouintan citizen*2'),12:C('boss nato shayad mafia detective doctor mohaghegh bazpors rouintan sniper citizen*2'),13:C('boss nato shayad mafia detective doctor mohaghegh bazpors rouintan sniper citizen*3')}},
+takavar:{n:'تکاور',d:'تفنگ در روز، گروگان‌گیری در شب.',q:{10:C('boss nato gerogan negahban detective takavar doctor tofangdar citizen*2'),12:C('boss nato gerogan mafia negahban detective takavar doctor tofangdar citizen*3'),13:C('boss nato gerogan mafia negahban detective takavar doctor tofangdar citizen*4')}},
+mozakere:{n:'مذاکره',d:'یک شهروند ممکن است وسط بازی مافیا شود.',q:{10:C('boss mozakere mafia detective reporter sniper doctor zereh citizen*2'),12:C('boss mozakere mafia*2 detective reporter sniper doctor zereh citizen*3'),13:C('boss mozakere mafia*2 detective reporter sniper doctor zereh citizen*4')}},
+namayande:{n:'نماینده',d:'هر روز دو نماینده هدف‌های رأی‌گیری را تعیین می‌کنند.',q:{10:C('don hacker yaghi rahnama doctor min mohafez vakil citizen*2'),12:C('don hacker yaghi nato rahnama doctor min mohafez vakil sarbaz citizen*2'),13:C('don hacker yaghi nato rahnama doctor min mohafez vakil sarbaz citizen*3')}},
+godfather:{n:'پدرخوانده',d:'بدون کارآگاه، با نوستراداموس و کارت‌های حرکت آخر.',last:1,q:{11:C('godfather saul matador watson leon kane constantine citizen*3 nostra'),12:C('godfather saul matador watson leon kane constantine citizen*4 nostra'),13:C('godfather saul matador mafia watson leon kane constantine citizen*4 nostra')}},
+classic:{n:'کلاسیک',d:'نقش‌های اصلی، مناسب جمع تازه‌کار.',q:{8:C('boss mafia detective doctor citizen*4'),10:C('boss lecter mafia detective doctor sniper citizen*4'),12:C('boss lecter mafia*2 detective doctor sniper zereh citizen*4')}},
+russian:{n:'روسی',d:'ساده و سریع: فقط مافیا، کارآگاه و شهروند.',q:{7:C('boss mafia detective citizen*4'),8:C('boss mafia detective citizen*5'),10:C('boss mafia*2 detective citizen*6')}}};
+Object.assign(SC.takavar.q,{15:C('boss nato gerogan mafia terror negahban detective takavar doctor tofangdar cowboy citizen*4'),16:C('boss nato gerogan mafia terror negahban detective takavar doctor tofangdar cowboy citizen*5'),17:C('boss nato gerogan mafia terror negahban detective takavar doctor tofangdar cowboy citizen*6')});
+Object.assign(SC,{
+pro:{n:'کلاسیک پیشرفته',d:'پر از نقش: سایلنت، ترور، دوئل و حلقه فراماسون.',q:{12:C('boss natasha nato terror detective doctor sniper rouintan keshish tofangdar cowboy ghazi'),13:C('boss natasha nato terror detective doctor sniper rouintan keshish tofangdar cowboy ghazi farmande'),15:C('boss natasha nato kharabkar terror detective doctor sniper rouintan framason keshish tofangdar cowboy ghazi farmande'),17:C('boss natasha nato kharabkar terror detective doctor sniper rouintan framason keshish tofangdar cowboy ghazi farmande citizen*2')}},
+capo:{n:'کاپو',d:'زهر، جادو و تفنگ کاپو.',q:{10:C('doncapo jadogar jallad detective zerehsaz attar varith maznoun citizen*2'),12:C('doncapo jadogar jallad khabarchin detective zerehsaz attar varith maznoun kadkhoda citizen*2'),13:C('doncapo jadogar jallad khabarchin detective zerehsaz attar varith maznoun kadkhoda citizen*3')}},
+cover:{n:'کاور',d:'رئیس مافیا شب معارفه انتخاب می‌شود.',q:{10:C('nato shayad majhool detective doctor mohaghegh bazpors rouintan citizen*2'),12:C('nato shayad mafia majhool detective doctor mohaghegh bazpors rouintan sniper citizen*2'),13:C('nato shayad mafia majhool detective doctor mohaghegh bazpors rouintan sniper citizen*3')}},
+target:{n:'تارگت',d:'اول فقط رئیس معلوم است؛ او تیمش را خودش انتخاب می‌کند.',q:{10:C('boss citizen*9'),12:C('boss citizen*11'),13:C('boss citizen*12')}},
+hannibal:{n:'هانیبال',d:'آینه مافیا سایه در برابر قهرمان و کارت معمار.',q:{10:C('hannibal saye tarafdar detective doctor memar ghahreman enteghamjoo citizen*2'),12:C('hannibal saye nato tarafdar detective doctor memar ghahreman enteghamjoo ranger citizen*2'),13:C('hannibal saye nato tarafdar detective doctor memar ghahreman enteghamjoo ranger citizen*3')}},
+gangster:{n:'گنگستر',d:'دزد و گنگستر در برابر نگهبان، دکستر و سیرکوله.',q:{10:C('boss sallakh gangster doctor detective dexter tofangdar bazres citizen*2'),12:C('boss sallakh gangster dozd negahban doctor sirkoole tofangdar bazres dexter kkhosoosi citizen'),13:C('boss sallakh gangster dozd negahban doctor sirkoole tofangdar bazres dexter kkhosoosi citizen*2')}}});
+const RU={
+takavar:['تکاور فقط شبی که مافیا به او شلیک کند تیر می‌زند.','۱۵ نفره به بالا: تروریست و کابوی اضافه می‌شوند.','دوئل کابوی را از «توانایی‌های روز» ثبت کن.'],
+namayande:['روز دو نماینده انتخاب می‌شوند و هر کدام یک تارگت مشخص می‌کنند.','رأی خیانت دن قبل از انتخاب تارگت‌ها تعیین می‌شود.'],
+pro:['تروریست اگر در روز خارج شود یک نفر را می‌برد؛ کابوی می‌تواند فدا شود.','کابوی معمولاً از روز سوم دوئل می‌کند.','تک‌تیرانداز زیر ۱۵ نفر اگر شهروند بزند خودش می‌رود؛ از ۱۵ نفر به بالا تیر به هدف می‌خورد.'],
+capo:['روز اول به جای رأی خروج، معتمد شهر انتخاب می‌شود و دو تارگت می‌دهد.','یک شب موقت: مافیا یک گلوله جنگی و یک مشقی در تفنگ معتمد می‌گذارد و ترتیبش را تعیین می‌کند.','بعد از دفاع دو تارگت، معتمد شلیک می‌کند. هر تیر را می‌تواند هوایی بزند و به یک نفر دو بار نمی‌تواند بزند.'],
+cover:['شب معارفه ناتو یک نفر را نشان می‌دهد و گرداننده از او می‌پرسد رئیس مافیا می‌شود یا نه.','قبول کند: نقش قبلی‌اش به مجهول می‌رسد. رد کند: مجهول رئیس مافیا می‌شود.','بقیه بازی مثل بازپرس است.'],
+target:['شب معارفه رئیس بیدار می‌شود و یارانش را انتخاب می‌کند.','اپ به یارها به ترتیب ناتو، گروگان‌گیر و مافیا ساده می‌دهد. نقش هر کس را از «تغییر» می‌توانی عوض کنی.'],
+hannibal:['شب معارفه هانیبال به یک نفر پیشنهاد ریاست می‌دهد؛ نقش از دست رفته به طرفدار می‌رسد.','قهرمان قبل از مافیا سایه بیدار می‌شود.','کارت معمار: دو نفر دفاع می‌کنند و بعد رأی مرگ گرفته می‌شود. ساید خارج‌شده خوانده می‌شود.'],
+gangster:['دزد و گنگستر جدا از تیم بیدار می‌شوند.','سلاخ برای هر دو توانایی‌اش تأیید رئیس را لازم دارد.']};
+const PRO15='boss natasha nato kharabkar terror detective doctor sniper rouintan framason keshish tofangdar cowboy ghazi farmande';
+SC.pro.q={12:SC.pro.q[12],13:SC.pro.q[13],
+15:C('boss lecter natasha terror mafia detective doctor sniper jansakht shahrdar keshish tofangdar saghi cowboy citizen'),
+18:C('boss lecter terror dozd vakilm joker detective doctor sniper jansakht shahrdar ravanpezeshk tofangdar saghi cowboy framason bomber citizen'),
+20:C('boss lecter natasha terror dozd mafia killer detective doctor sniper jansakht shahrdar keshish tofangdar saghi cowboy framason bomber mohafez ghazi'),
+21:C('boss lecter natasha terror dozd mafia killer detective doctor sniper jansakht shahrdar keshish tofangdar saghi cowboy framason bomber mohafez ghazi citizen'),
+22:C('boss lecter natasha terror dozd mafia killer joker detective doctor sniper jansakht shahrdar keshish tofangdar saghi cowboy framason bomber mohafez ghazi citizen'),
+23:C('boss lecter natasha terror dozd mard mafia killer joker detective doctor sniper jansakht shahrdar keshish tofangdar saghi cowboy framason bomber mohafez ghazi citizen'),
+25:C('boss lecter natasha terror dozd mard mafia killer joker detective doctor sniper jansakht rouintan shahrdar ravanpezeshk keshish tofangdar saghi cowboy framason bomber mohafez ghazi citizen')};
+SC.pro.d='با دزد، ساقی و نقش‌های مستقل. نقش‌ها را خودت با + و − بچین.';
+SC.pro.x='boss lecter natasha terror dozd mafia nato shahkosh kharabkar vakilm afsoongar mard yakuza jasoos mozakere detective doctor sniper jansakht rouintan saghi shahrdar ghazi farmande keshish ravanpezeshk framason tofangdar cowboy bomber mohafez radgir ahangar reporter citizen killer joker gambler hezar gorg'.split(' ');
+SC.bounty={n:'جایزه سر رئیس',d:'یک سناریوی ۱۵ نفره از مافیا پیشرفته.',q:{15:C(PRO15)}};
+{const o={};for(const k in SC){if(k!='bounty')o[k]=SC[k];if(k=='pro')o.bounty=SC.bounty}for(const k in SC)delete SC[k];Object.assign(SC,o)}
+SC.target.d='رئیس هم تیمش را انتخاب می‌کند، هم سناریو را. بعد نقش‌ها دوباره پخش می‌شود.';
+RU.target=['دور اول فقط رئیس مشخص می‌شود؛ بقیه شهروند نشان داده می‌شوند.','شب، رئیس یکی از چهار سناریوی مذاکره، نماینده، بازپرس یا تکاور را انتخاب می‌کند و می‌گوید هر نقش مافیا کیست.','بعد به همه دوباره نقش داده می‌شود. مافیاها هم کارت برمی‌دارند، ولی همان نقش خودشان را می‌بینند تا کسی شک نکند.','از آنجا بازی با قانون‌های همان سناریو جلو می‌رود.'];
+RU.pro=['دزد: کار نفر اول روی نفر دوم اجرا می‌شود. مافیا و دزد همدیگر را نمی‌شناسند و دزد در شمارش جزو شهر است.','ساقی: رئیس مست باشد تیرش به سنگ می‌خورد، ناتاشا مست باشد خودش سایلنت می‌شود، کارآگاه مست باشد جوابش برعکس است.','تروریست اگر در روز خارج شود یک نفر را می‌برد؛ کابوی می‌تواند فدا شود.','بمبر با خروجش دو نفر کناری را می‌برد.','تک‌تیرانداز زیر ۱۵ نفر اگر شهروند بزند خودش می‌رود؛ از ۱۵ نفر به بالا تیر به هدف می‌خورد.','جوکر با رأی خروج برنده می‌شود. کیلر وقتی مافیا تمام شود یا با شهر برابر شود برنده است.'];
+RU.bounty=['قانون جایزه را گرداننده اول بازی توضیح بدهد.','تروریست اگر در روز خارج شود یک نفر را می‌برد؛ کابوی می‌تواند فدا شود.','کابوی معمولاً از روز سوم دوئل می‌کند.','تک‌تیرانداز در ۱۵ نفره اگر شهروند بزند، تیر به همان شهروند می‌خورد.'];
+SC.bounty={n:'جایزه سر رئیس',d:'۵ مافیا و ۱۰ شهروند. بدون فراماسون.',q:{15:C('boss natasha vakilm terror mafia doctor detective keshish sniper ghazi mohafez citizen*4')}};
+RU.bounty=['ناتاشا هر شب یک نفر را سایلنت می‌کند. اگر سراغ کشیش برود، خودش سایلنت می‌شود.','وکیل مافیا هر شب یک هم‌تیمی را می‌پوشاند تا استعلامش منفی شود.','محافظ هر شب یک نفر را در برابر ترور ایمن می‌کند.','تروریست روز اول فعال نیست. بعد از آن اگر در روز خارج شود یک نفر را می‌برد و تیم آن نفر اعلام نمی‌شود.','هر کس به دروغ بگوید تروریست است، اخراج می‌شود.','قاضی یک بار می‌تواند دادگاه را لغو کند یا یکی از متهم‌ها را مستقیم خارج کند. دکمه‌اش در صفحه روز است.'];
+{const q=SC.pro.q,s=(n,a,b)=>{const c=q[n];if(!--c[a])delete c[a];c[b]=(c[b]||0)+1};s(18,'citizen','tyler');s(20,'ghazi','tyler');s(21,'citizen','tyler');s(22,'citizen','tyler');s(23,'citizen','tyler');s(25,'citizen','tyler');s(23,'joker','gambler');s(25,'mohafez','gambler')}
+SC.pro.x='boss lecter natasha terror dozd mafia nato shahkosh jarrah vakilm sharlatan kharabkar afsoongar mard ghomar yakuza jasoos mashoogheh jalb ravani kkm mozakere matador gerogan detective doctor sniper jansakht rouintan zereh saghi shahrdar ghazi farmande keshish framason tyler ravanpezeshk ravanshenas dandan tofangdar cowboy bomber mohafez negahban radgir ahangar kalantar gardan dastkaj gourkan eynaksaz ankaboot khaen khabgard takavar reporter citizen killer joker gambler jack zodiac sherlock neron arson sandika hezar gorg nostra farari'.split(' ');
+SC.pro.d='همه نقش‌های پیشرفته و مستقل اینجاست. نقش‌ها را خودت بچین.';
+const NOPRO=['majhool','tarafdar','don','doncapo','godfather'],XT=new Set(Object.keys(R).filter(k=>!SC.pro.x.includes(k)&&!NOPRO.includes(k)));SC.pro.x.push(...XT);
+RU.pro.push('فراماسون و تایلر با هم‌اند: شب معارفه هم را می‌شناسند و بعد از خروج فراماسون، تایلر جایش را می‌گیرد.','گمبلر ۵ سکه دارد: باخت ۲ سکه و مساوی ۱ سکه کم می‌کند. قمارباز از تیم مافیاست و با اولین باخت می‌رود.','مستقل‌های برنده در سه نفر آخر: جوکر، گمبلر، سندیکا، هزارچهره، جک و نرون. زودیاک و آرسونیست باید به دو نفر آخر برسند.');
+const LAST=[['افشای هویت','نقش بازیکن خارج‌شده برای همه اعلام می‌شود.'],['تغییر چهره','بازیکن نقشش را با یک نفر عوض می‌کند. گرداننده جابه‌جایی را از صفحه بازیکن انجام می‌دهد.'],['سکوت بره‌ها','دو نفر انتخاب می‌شوند و روز بعد حق صحبت ندارند.'],['ذهن زیبا','اگر نوستراداموس را درست حدس بزند به بازی برمی‌گردد و نوستراداموس خارج می‌شود.'],['دستبند','یک نفر توانایی‌اش را همان شب از دست می‌دهد.']];
+
+/* ---------- شب: k نوع، m حداکثر انتخاب، o دفعات مجاز ---------- */
+const ORD=['negahban','ghahreman','gerogan','matador','hacker','saye','saghi','dozd','hannibal','T','mard','jadogar','jallad','nato','shahkosh','sallakh','yakuza','vakilm','natasha','afsoongar','kharabkar','godfather','boss','doncapo','mozakere','saul','lecter','shayad','rahnama','detective','kkhosoosi','dexter','reporter','takavar','sniper','ranger','enteghamjoo','farmande','leon','kane','mohaghegh','bazpors','radgir','keshish','ravanpezeshk','doctor','watson','zerehsaz','attar','sirkoole','constantine','gangster','tofangdar','bazres','memar','min','mohafez','vakil','sarbaz','ahangar','framason','kadkhoda','ghazi','killer','gambler','gorg'];
+const ST={
+T:[{k:'shot',t:'امشب به چه کسی شلیک می‌کنید؟'}],
+negahban:[{k:'guard',m:2,nr:1,t:'از چه کسانی در برابر گروگان‌گیر یا دزد محافظت می‌کنی؟'}],
+gerogan:[{k:'block',t:'توانایی چه کسی را می‌گیری؟'}],matador:[{k:'block',nr:1,t:'توانایی چه کسی را می‌گیری؟'}],
+hacker:[{k:'block',t:'نام و نقش یک نفر را حدس بزن. (گرداننده: فقط اگر حدس درست بود انتخاب کن)'}],
+nato:[{k:'slay',o:1,t:'نقش دقیق یک نفر را حدس بزن. (گرداننده: فقط اگر درست بود انتخاب کن. در بازپرس و نماینده، این کار به جای شلیک است)'}],
+godfather:[{k:'slay',t:'حس ششم: نقش دقیق یک نفر را حدس بزن. (به جای شلیک؛ فقط حدس درست را انتخاب کن)'}],
+boss:[{k:'deal',o:1,only:'bazpors cover',sac:1,t:'سوداگری: به جای شلیک، یک یار را فدا می‌کنی؟ با چه کسی؟ (شهروند ساده یا رویین‌تن)'}],
+mozakere:[{k:'deal',o:1,lost:1,t:'به جای شلیک، با چه کسی مذاکره می‌کنی؟'}],
+saul:[{k:'deal',o:1,lost:1,t:'به جای شلیک، چه کسی را می‌خری؟'}],
+lecter:[{k:'save2',t:'کدام هم‌تیمی را از تیر شهر نجات می‌دهی؟'}],
+shayad:[{k:'fake',t:'فکر می‌کنی کارآگاه کیست؟'}],
+rahnama:[{k:'guide',nr:1,t:'چه کسی را برای استعلام گرفتن انتخاب می‌کنی؟'},{k:'ask',t:'فرد انتخاب‌شده استعلام چه کسی را می‌خواهد؟'}],
+detective:[{k:'ask',t:'استعلام چه کسی را می‌خواهی؟'}],
+reporter:[{k:'askdeal',t:'می‌خواهی بدانی با چه کسی مذاکره شده؟'}],
+takavar:[{k:'revenge',t:'امشب به تو شلیک شده. به چه کسی شلیک می‌کنی؟'}],
+sniper:[{k:'snipe',o:1,t:'شلیک می‌کنی؟ به چه کسی؟'}],leon:[{k:'snipe',o:2,t:'شلیک می‌کنی؟ به چه کسی؟'}],
+kane:[{k:'kane',o:1,t:'چه کسی را نشان می‌دهی؟'}],
+mohaghegh:[{k:'link',t:'خودت را به چه کسی گره می‌زنی؟'}],
+bazpors:[{k:'inter',m:2,t:'دو نفر را برای بازپرسی انتخاب می‌کنی؟',day:'بازپرسی'}],
+doctor:[{k:'save',t:'چه کسی را نجات می‌دهی؟'}],watson:[{k:'save',t:'چه کسی را نجات می‌دهی؟'}],
+constantine:[{k:'revive',o:1,t:'کدام بازیکن خارج‌شده را برمی‌گردانی؟'}],
+tofangdar:[{k:'gun',m:2,t:'تفنگ جنگی به چه کسی؟',day:'تفنگ جنگی'},{k:'blank',m:4,t:'تفنگ مشقی به چه کسی؟',day:'تفنگ مشقی'}],
+min:[{k:'mine',o:1,t:'جلوی چه کسی مین می‌گذاری؟'}],
+mohafez:[{k:'prot',t:'از چه کسی در برابر ترور محافظت می‌کنی؟',day:'محافظت از ترور'}],
+vakil:[{k:'law',o:1,t:'وکالت چه کسی را می‌گیری؟',day:'وکیل دارد، به دفاعیه نمی‌رود'}],
+sarbaz:[{k:'bullet',o:1,t:'تیرت را به چه کسی می‌دهی؟'}]};
+Object.assign(ST,{
+ghahreman:[{k:'guard',t:'از توانایی چه کسی در برابر آینه محافظت می‌کنی؟'}],
+saye:[{k:'block',t:'آینه را جلوی چه کسی می‌گیری؟ (توانایی‌اش به خودش برمی‌گردد)'}],
+dozd:[{k:'pick',m:2,t:'نفر اول و دوم را نشان بده. کار نفر اول روی نفر دوم اجرا می‌شود.'}],
+hannibal:[{k:'mark',t:'کدام شهروند ساده را نشان می‌کنی تا با خروجت برود؟'}],
+jadogar:[{k:'block',t:'چه کسی را جادو می‌کنی؟ (توانایی‌اش به خودش برمی‌گردد)'}],
+jallad:[{k:'slay',o:1,t:'به جای شلیک، نقش دقیق یک نفر را حدس بزن. (گرداننده: فقط حدس درست را انتخاب کن)'}],
+doncapo:[{k:'deal',o:1,t:'سوداگری: به جای شلیک، شهروند ساده یا مظنون را به تیم می‌آوری؟',sac:1}],
+sallakh:[{k:'slay',o:1,t:'به جای شلیک، نقش دقیق یک نفر را حدس بزن. (گرداننده: فقط حدس درست را انتخاب کن)'},{k:'burn',o:1,t:'جسد کشته امشب را می‌سوزانی؟ (گرداننده: کشته را انتخاب کن)'}],
+natasha:[{k:'mute',t:'چه کسی را سایلنت می‌کنی؟',day:'سایلنت'}],
+kharabkar:[{k:'jam',t:'تفنگ چه کسی را خراب می‌کنی؟',day:'تفنگ خراب'}],
+kkhosoosi:[{k:'ask',t:'استعلام چه کسی را می‌خواهی؟'}],
+dexter:[{k:'dex',o:1,t:'جسد امشب را افشا می‌کنی؟ (گرداننده: کشته را انتخاب کن)'}],
+ranger:[{k:'snipe',o:1,t:'شلیک می‌کنی؟ به چه کسی؟'}],
+enteghamjoo:[{k:'snipe',o:1,aft:1,t:'وقت انتقام است. به چه کسی شلیک می‌کنی؟'}],
+farmande:[{k:'veto',t:'تک‌تیرانداز شلیک کرده. تأیید می‌کنی؟ (برای لغو، خود تک‌تیرانداز را انتخاب کن)'}],
+keshish:[{k:'unmute',o:2,t:'چه کسی را از سایلنت درمی‌آوری؟'}],
+zerehsaz:[{k:'save',t:'به چه کسی زره می‌دهی؟'}],
+attar:[{k:'poison',o:1,t:'به چه کسی زهر می‌دهی؟'},{k:'anti',t:'به مسموم پادزهر می‌دهی؟ (اگر بله، انتخابش کن)'}],
+sirkoole:[{k:'visit',t:'امشب به خانه چه کسی می‌روی؟'}],
+gangster:[{k:'gun',t:'تفنگ جنگی به کدام شهروند؟',day:'تفنگ جنگی'},{k:'blank',m:2,t:'تفنگ مشقی به چه کسی؟',day:'تفنگ مشقی'}],
+bazres:[{k:'pick',t:'چه کسی را بازرسی می‌کنی؟'}],
+memar:[{k:'duel',m:2,o:1,t:'کارت معمار را جلوی کدام دو نفر می‌گذاری؟ نفر اول شروع‌کننده رأی است.',day:'کارت معمار: دفاع و رأی مرگ'}],
+framason:[{k:'mason',t:'چه کسی را به حلقه اضافه می‌کنی؟'}],
+kadkhoda:[{k:'mason',o:2,t:'چه کسی را به حلقه اضافه می‌کنی؟'}],
+ghazi:[{k:'revive',o:1,t:'خروج با رأی امروز را باطل می‌کنی؟ خروج چه کسی؟'}]});
+const GHOST={cover:['nato','majhool'],hannibal:['hannibal','tarafdar']};
+const GP=()=>GHOST[base()]||(S.G.gp?['T',S.G.gp]:(r=>r&&['T',r])(['majhool','tarafdar'].find(r=>S.G.P.some(p=>p.r==r)))),newBoss=()=>GHOST[base()]||!S.G.P.some(p=>NEG.includes(p.r));
+Object.assign(ST,{
+saghi:[{k:'block',nr:1,t:'چه کسی را مست می‌کنی؟'}],
+afsoongar:[{k:'spell',o:2,t:'روی چه کسی کلمه می‌گذاری؟ (کلمه را به گرداننده بگو)',day:'افسون‌شده (کلمه ممنوع)'}],
+vakilm:[{k:'cover',t:'استعلام کدام هم‌تیمی را منفی می‌کنی؟'}],
+mard:[{k:'strong',o:1,t:'به جای شلیک رئیس، تیر قوی را به چه کسی می‌زنی؟'}],
+yakuza:[{k:'yak',o:1,t:'چه کسی را به جای خودت مافیا می‌کنی؟'}],
+shahkosh:[{k:'slay',o:1,t:'نقش دقیق یک نفر را حدس بزن. (گرداننده: فقط حدس درست را انتخاب کن)'}],
+ravanpezeshk:[{k:'mute',m:2,o:1,t:'کدام دو نفر را فردا ساکت می‌کنی؟',day:'ساکت‌شده روانپزشک'}],
+radgir:[{k:'pick',t:'چه کسی را دنبال می‌کنی؟'}],
+ahangar:[{k:'pick',t:'برای چه کسی زره می‌سازی؟',day:'زره آهنگر'}],
+killer:[{k:'kshot',t:'چه کسی را می‌زنی؟'}],
+gambler:[{k:'gamble',t:'با چه کسی قمار می‌کنی؟ (نتیجه را در جمع‌بندی وارد کن)'}],
+gorg:[{k:'wolf',t:'چه کسی را به گرگ تبدیل می‌کنی؟'}]});
+delete ST.ghazi;
+Object.assign(ST,{
+khabgard:[{k:'nomafia',o:1,t:'امشب خوابگردی می‌کنی؟ (اگر بله، خودش را انتخاب کن)'}],
+ghomar:[{k:'gamble',t:'با چه کسی سنگ، کاغذ، قیچی بازی می‌کنی؟'}],gambler:[{k:'gamble',t:'با چه کسی سنگ، کاغذ، قیچی بازی می‌کنی؟'}],
+jarrah:[{k:'save2',t:'کدام هم‌تیمی را از تیر شهر نجات می‌دهی؟'}],
+sharlatan:[{k:'flip',o:2,t:'استعلام چه کسی برعکس شود؟'}],
+jalb:[{k:'novote',o:1,t:'رأی فردای چه کسی حساب نشود؟',day:'رأیش حساب نمی‌شود'}],
+kkm:[{k:'askk',t:'می‌خواهی بدانی چه کسی کیلر است؟'}],
+dastkaj:[{k:'strip',o:1,t:'توانایی چه کسی را برای همیشه از بین می‌بری؟'}],
+gourkan:[{k:'grave',o:2,t:'امشب گورکنی می‌کنی؟ (اگر بله، خودش را انتخاب کن)'}],
+dandan:[{k:'mute',nr:1,t:'چه کسی را سایلنت می‌کنی؟',day:'سایلنت'}],
+kalantar:[{k:'snipe',t:'به چه کسی شلیک می‌کنی؟'}],
+ravanshenas:[{k:'psy',t:'به چه کسی شلیک شود؟'},{k:'conf',t:'چه کسی باید تأیید کند؟ بیدارش کن و بپرس.'}],
+ravani:[{k:'mad',t:'فکر می‌کنی چه کسی شلیک روانشناس را تأیید می‌کند؟'}],
+eynaksaz:[{k:'glass',t:'به چه کسی عینک می‌دهی؟'}],
+ankaboot:[{k:'web',m:2,o:2,t:'کدام دو نفر را به هم می‌بافی؟'}],
+ahangar:[{k:'armor',t:'زره را به چه کسی می‌دهی؟',day:'زره آهنگر'}],
+jack:[{k:'curse',nv:1,t:'چه کسی را طلسم می‌کنی؟'}],
+zodiac:[{k:'zshot',t:'به چه کسی شلیک می‌کنی؟'}],
+sherlock:[{k:'sher',o:1,t:'چه کسی را سلاخی می‌کنی تا نقشش را بگیری؟'}],
+neron:[{k:'nlist',t:'نام چه کسی وارد لیست می‌شود؟'}],
+arson:[{k:'oil',t:'چه کسی را نفتی می‌کنی؟'},{k:'fire',t:'آتش می‌زنی؟ (اگر بله، خودش را انتخاب کن)'}]});
+{const at=(a,...r)=>ORD.splice(ORD.indexOf(a),0,...r);at('negahban','khabgard');at('lecter','jarrah','sharlatan','jalb','kkm','ravani','mashoogheh','ghomar');at('ghazi','ravanshenas','dandan','kalantar','dastkaj','gourkan','eynaksaz','ankaboot');ORD.push('jack','zodiac','sherlock','neron','arson')}
+const RPS={w:'برد',t:'مساوی',l:'باخت'},SOLO3=['joker','gambler','sandika','hezar','jack','neron'];
+const imm=p=>['nostra','killer','gorg','jack','zodiac','sandika'].includes(p.r)||p.r=='sherlock'&&S.G.n<3;
+const kh=()=>!!S.G.rec.khabgard0?.length&&S.G.P.some(p=>p.r=='khabgard'&&!p.dead&&!p.nul);
+const xs=()=>S.G.P.some(p=>p.r=='mashoogheh'&&p.dead)&&!S.G.xsd;
+const list=k=>(S.G[k]||[]).filter(i=>!S.G.P[i].dead);
+/* تارگت: رئیس یکی از این چهار سناریو و یارانش را انتخاب می‌کند، بعد نقش‌ها دوباره پخش می‌شود */
+const TG=['mozakere','namayande','bazpors','takavar'];
+const qFor=(k,n)=>{const q=SC[k].q,ks=Object.keys(q).map(Number),b=Math.max(...ks.filter(x=>x<=n),0)||Math.min(...ks),c={...q[b]};c.citizen+=n-b;return c.citizen<0?null:c};
+const slots=(k,n)=>Object.entries(qFor(k,n)||{}).filter(([r])=>R[r].s=='m'&&!['boss','don'].includes(r)).flatMap(([r,m])=>Array.from({length:m},(_,v)=>[r,v]));
+/* دزد در کلاسیک پیشرفته: مافیا او را نمی‌شناسد و در شمارش شهر است */
+const lone=p=>p.r=='dozd'&&!p.conv&&base()=='pro';
+const NEG=['boss','don','godfather','doncapo'];
+
+/* ---------- وضعیت ---------- */
+let S={sc:'bazpors',cnt:{...SC.bazpors.q[10]},names:[],my:{},cr:{},all:0,G:null,tt:50,ct:30,dm:'pick',note:0,ts:0},U=[],left=50,tick=0,actx,ch=null;
+const role=id=>R[id]||S.cr[id]||{n:'؟',s:'c',t:''},scen=id=>SC[id]||S.my[id]||SC.bazpors,KEY='mafia-narrator-1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const snap=()=>{U.push(JSON.stringify(S.G));if(U.length>25)U.shift()};
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)};
+const tot=c=>Object.values(c).reduce((a,b)=>a+b,0),by=(c,s)=>Object.entries(c).reduce((a,[r,n])=>a+(role(r).s==s?n:0),0);
+const side=p=>p.conv?'m':role(p.r).s,SN={m:'مافیا',c:'شهروند',i:'مستقل'};
+const live=()=>S.G.P.map((p,i)=>i).filter(i=>!S.G.P[i].dead),nm=i=>S.G.P[i].n;
+const base=()=>S.G.sc in SC?S.G.sc:S.my[S.G.sc]?.base;
+
+/* ---------- منطق شب ---------- */
+function steps(){const G=S.G,has=r=>G.P.some(p=>p.r==r);
+ if(!G.n)return[{id:'T0',r:'T',k:'meet',m:0,t:'مافیا همدیگر را ببینند. نقش‌های هم را با اشاره بشناسند.'},...(has('nostra')?[{id:'n0',r:'nostra',k:'nostra',m:3,t:'سه نفر را نشان بده تا تعداد مافیاهایشان را بشنوی، بعد سایدت را انتخاب کن.'}]:[]),...(has('framason')&&has('tyler')?[{id:'t0',r:'framason',k:'meet',m:0,t:'فراماسون و تایلر با هم بیدار شوند و هم را بشناسند.'}]:[]),...(has('sandika')?[{id:'s0',r:'sandika',k:'sand',m:1,t:'نفر اول لیست سیاه کیست؟ گرداننده مافیا، جاسوس، پزشک، کارآگاه و کیلر را هم به او نشان بدهد.'}]:[]),...(has('varith')?[{id:'v0',r:'varith',k:'heir',m:1,t:'وارث چه کسی می‌شوی؟'}]:[]),...(GP()&&(G.gh||has(GP()[1]))?[{id:'g0',r:GP()[0],k:'ghost',m:1,t:(newBoss()?'به چه کسی پیشنهاد ریاست مافیا می‌دهی؟':'به چه کسی پیشنهاد پیوستن به مافیا می‌دهید؟')+' گرداننده بیدارش می‌کند و می‌پرسد.'}]:[])];
+ const out=[];for(const r of ORD)if(r=='T'||has(r))(ST[r]||[]).forEach((s,j)=>{if(!s.only||s.only.split(' ').includes(base()))out.push({m:1,...s,...(OVS[base()]?.[r]||{}),...(r=='T'&&xs()?{m:2,t:'معشوقه رفته و امشب یک شلیک اضافه دارید. به چه کسانی شلیک می‌کنید؟'}:{}),id:r+j,r})});
+ for(const r in S.cr)if(has(r)&&S.cr[r].w)out.push({id:r+0,r,k:'pick',m:2,t:S.cr[r].t||'توانایی‌ات را انجام بده.'});return out}
+const used=(id)=>S.G.H.filter(h=>h.rec[id]?.length).length;
+const holder=s=>s.r=='T'?live().find(i=>side(S.G.P[i])=='m'):live().find(i=>S.G.P[i].r==s.r)??(s.r=='framason'?live().find(i=>S.G.P[i].r=='tyler'):undefined);
+/* دزدی: هدف نفر اول با نفر دوم عوض می‌شود */
+const theft=()=>{const s=steps().find(q=>q.r=='dozd'),v=s&&S.G.rec[s.id];if(!v||v.length<2||holder(s)==null||blocked(s))return null;return steps().some(q=>q.k=='guard'&&holder(q)!=null&&(S.G.rec[q.id]||[]).includes(v[0]))?null:v};
+const picks=s=>{const v=S.G.rec[s.id]||[];if(!v.length||s.r=='dozd'||['slay','burn','dex','guard','mason','block','heir','ghost','nostra','nomafia','grave','fire'].includes(s.k))return v;const t=theft();return t&&(s.r=='T'?['boss','don','doncapo','godfather'].includes(S.G.P[t[0]].r):holder(s)==t[0])?[t[1]]:v};
+const kind=k=>steps().filter(s=>s.k==k&&holder(s)!=null&&!blocked(s)).flatMap(picks);
+const drunk=r=>{const s=steps().find(q=>q.r=='saghi');return s&&holder(s)!=null&&(S.G.rec[s.id]||[]).some(i=>S.G.P[i].r==r&&!S.G.P[i].dead)};
+function blocked(s){if(kh()&&(s.r=='T'||role(s.r).s=='m'&&!(s.r=='dozd'&&base()=='pro')))return true;{const h=s.r=='T'?null:holder(s);if(h!=null&&S.G.P[h].nul)return true}if(s.k=='block'||s.k=='guard'||s.r=='T')return false;const h=holder(s);if(h==null)return false;const g=steps().filter(q=>q.k=='guard'&&holder(q)!=null).flatMap(q=>S.G.rec[q.id]||[]);
+ return steps().some(b=>b.k=='block'&&holder(b)!=null&&!g.includes(holder(b))&&(S.G.rec[b.id]||[]).some(i=>i==h&&!g.includes(i)))}
+function closed(s){const G=S.G,h=holder(s);
+ if(h==null)return'از بازی خارج شده؛ برای لو نرفتن، صدا بزن و مکث کن.';if(blocked(s))return kh()&&(s.r=='T'||role(s.r).s=='m')?'شب خوابگردی است؛ مافیا را بیدار نکن.':G.P[h].nul&&s.r!='T'?'توانایی‌اش را برای همیشه از دست داده.':s.r=='detective'&&drunk('detective')?'مست است: استعلامش را برعکس بگو.':s.r=='natasha'&&drunk('natasha')?'مست است: فردا خودش سایلنت است.':'امشب توانایی‌اش گرفته شده. علامت ضربدر نشان بده.';
+ if(s.k=='zshot'&&G.n%2)return'زودیاک فقط شب‌های زوج شلیک می‌کند.';if(s.k=='sher'&&G.n<2)return'از شب دوم می‌تواند سلاخی کند.';if(s.k=='fire'&&!list('oil').length)return'هنوز کسی نفتی نیست.';
+ if(s.k=='wolf'&&G.n%3)return'گرگ‌نما فقط هر سه شب یک بار فعال است.';
+ if(s.o&&used(s.id)>=s.o)return'توانایی‌اش را مصرف کرده است.';
+ if(s.lost&&!G.P.some(p=>p.dead&&side(p)=='m'))return'هنوز هیچ مافیایی خارج نشده؛ فعلاً ممکن نیست.';
+ if(s.k=='revenge'&&(G.rec.T0||[])[0]!=h)return'امشب هدف مافیا نبوده؛ صدا بزن و مکث کن.';
+ if(s.k=='ghost'&&G.gh)return G.gh;
+ if(s.aft&&!G.P[h].off)return'هنوز به او شلیک نشده؛ صدا بزن و مکث کن.';
+ if(s.k=='veto'&&!steps().some(q=>q.k=='snipe'&&q.r=='sniper'&&G.rec[q.id]?.length))return'امشب تیری شلیک نشده؛ صدا بزن و مکث کن.';
+ if(s.k=='anti'&&poisoned()==null)return'کسی مسموم نیست.';
+ if(s.k=='askdeal'&&!G.P.some(p=>p.conv)&&!kind('deal').length)return'هنوز مذاکره‌ای انجام نشده است.';
+ if(s.k=='inter'&&G.interDone)return'بازپرسی انجام شده است.';
+ if(s.k=='revive'&&!G.P.some(p=>p.dead))return'هنوز کسی خارج نشده است.';return''}
+const poisoned=()=>{const p=S.G.H.at(-1)?.rec.attar0?.[0];return p!=null&&!S.G.P[p].dead?p:null},ring0=r=>S.G.H.flatMap(h=>h.rec[r+'0']||[]).concat(r=='framason'?S.G.P.flatMap((p,i)=>p.r=='tyler'?[i]:[]):[]).filter(i=>!S.G.P[i].dead);
+const okDeal=i=>{const p=S.G.P[i];return p.r=='citizen'||p.r=='maznoun'||(p.r=='rouintan'&&S.G.P.length<13)||(p.r=='zereh'&&!p.off)};
+function result(s){const G=S.G,v=picks(s);if(!v.length)return'';const p=G.P[v[0]],mf=side(p)=='m';
+ if(s.k=='ask'&&s.r=='detective'&&kind('flip').includes(v[0])){const y=mf&&!NEG.includes(p.r)&&!lone(p)&&!kind('cover').includes(v[0])||p.r=='maznoun';return(y?'پاسخ: منفی.':'پاسخ: مثبت، مافیاست.')+' (شارلاتان برعکسش کرده)'}
+ if(s.k=='ask'){const f=s.r=='detective'&&kind('fake').some(i=>G.P[i].r=='detective');return(mf&&!NEG.includes(p.r)&&!lone(p)&&!kind('cover').includes(v[0])||p.r=='maznoun')&&!f?'پاسخ: مثبت، مافیاست.':'پاسخ: منفی.'+(mf?f?' (شیاد کارآگاه را پیدا کرده)':kind('cover').includes(v[0])?' (وکیل مافیا پوشش داده)':lone(p)?' (دزد است و منفی نشان داده می‌شود)':' (ولی خودش سردسته مافیاست)':'')}
+ if(s.k=='ghost')return `<span class="row">${GP()[1]==p.r?B('gh','n',newBoss()?'خودش رئیس مافیا می‌شود':'خودش به مافیا می‌پیوندد','go'):B('gh','y','قبول کرد','go')+B('gh','n','رد کرد')}</span>`;
+ if(s.k=='mason')return msn(p)?'اشتباه بیدار کرده: خودش و حلقه‌اش خارج می‌شوند.':'وارد حلقه می‌شود. بیدارش کن.';
+ if(s.k=='gamble'){const c=(G.rps||{})[s.id];return `<span class="row">${Object.entries(RPS).map(([k,l])=>B('rps',s.id+'|'+k,l+(k=='l'?' خودش':''),c==k?'on':'',`aria-pressed="${c==k}"`)).join('')}</span>`+(c?`<span>${c=='w'?`${E(nm(v[0]))} خارج می‌شود.`:s.r=='ghomar'?c=='l'?'قمارباز خارج می‌شود.':'شب بعد دوباره فرصت دارد.':`${F(Math.max(0,coin(holder(s))-(c=='l'?2:1)))} سکه برایش می‌ماند.`}</span>`:'')}
+ if(s.k=='conf'){const c=G.cf;return `<span class="row">${B('cf','y','تأیید کرد',c=='y'?'on':'')}${B('cf','n','رد کرد',c=='n'?'on':'')}</span>`}
+ if(s.k=='askk')return p.r=='killer'?'پاسخ: بله، کیلر است.':'پاسخ: خیر.';
+ if(s.k=='strip')return p.r=='detective'||side(p)=='i'?'روی این نقش اثر ندارد و فرصتش می‌سوزد.':'توانایی‌اش تا آخر بازی از بین می‌رود.';
+ if(s.k=='glass')return mf?'مافیاست: بیدارش کن تا یک نفر را ردگیری کند.':'شهروند است: بیدارش کن تا یک استعلام بگیرد.';
+ if(s.k=='nomafia')return'امشب هیچ نقش مافیایی را بیدار نکن. خوابگرد صبح از بازی می‌رود.';
+ if(s.k=='oil')return'نفتی‌ها: '+[...new Set([...list('oil'),v[0]])].map(i=>E(nm(i))).join('، ');
+ if(s.k=='nlist')return'لیست نرون: '+[...new Set([...list('nl'),v[0]])].map(i=>E(nm(i))).join('، ')+(kind('save').includes(v[0])?' (پزشک امشب نجاتش داده و وارد لیست نمی‌شود)':'');
+ if(s.k=='sher')return `خارج می‌شود و شرلوک با نقش ${E(role(p.r).n)} ادامه می‌دهد.`;
+ if(s.k=='mute'&&s.r=='natasha'&&p.r=='keshish'&&base()=='bounty')return'کشیش سایلنت نمی‌شود؛ خود ناتاشا فردا سایلنت است.';
+ if(s.k=='visit')return mf?'خانه مافیاست: کشته می‌شود.':'خانه امن است.';
+ if(s.k=='unmute')return kind('mute').includes(v[0])?'سایلنت برداشته می‌شود.':'این فرد سایلنت نبوده است.';
+ if(s.k=='pick'&&s.r=='dozd'&&v.length==2)return `کار ${E(nm(v[0]))} روی ${E(nm(v[1]))} اجرا می‌شود.`;
+ if(s.r=='saghi')return({boss:'تیر امشب مافیا به سنگ می‌خورد.',natasha:'ناتاشا فردا خودش سایلنت است.',detective:'استعلام کارآگاه برعکس گفته می‌شود.',terror:'فردا نمی‌تواند کسی را ترور کند.'})[p.r]||'توانایی امشبش از کار می‌افتد.';
+ if(s.k=='wolf')return'نقشش را از تب نقش‌ها به گرگ‌نما عوض کن و بیدارش کن.';
+ if(s.k=='yak')return'مافیا می‌شود و یاکوزا از بازی می‌رود. بیدارش کن.';
+ if(s.k=='block'&&['saye','jadogar'].includes(s.r))return `توانایی ${E(role(p.r).n)} به خودش برمی‌گردد.`;
+ if(s.k=='revenge')return!mf?'شهروند است: تکاور خارج می‌شود، حتی با سیو پزشک.':NEG.includes(p.r)?'رئیس مافیاست: هیچ‌کدام خارج نمی‌شوند.':'مافیاست: مافیا خارج می‌شود، تکاور می‌ماند. صبح به شهر تبریک بگو.';
+ if(s.k=='askdeal')return p.conv||kind('deal').some(i=>i==v[0]&&okDeal(i))?'پاسخ: بله، با او مذاکره شده.':'پاسخ: خیر.';
+ if(s.k=='nostra')return v.length<3?`${F(3-v.length)} نفر دیگر`:`پاسخ: ${F(v.filter(i=>side(G.P[i])=='m').length)} مافیا`;
+ if(s.k=='guide')return mf?'مافیاست: بیدارش کن تا راهنما را بشناسد. امشب استعلامی در کار نیست.':'شهروند است: بیدارش کن تا یک استعلام بگیرد.';
+ if(s.k=='deal')return okDeal(v[0])?'موفق: به مافیا می‌پیوندد. بیدارش کن تا تیم را بشناسد.'+(s.sac?' یار فداشده را در جمع‌بندی اضافه کن.':''):'ناموفق: این نقش جذب نمی‌شود.'+(s.sac?' یار فداشده را در جمع‌بندی اضافه کن.':'');
+ if(s.k=='save'&&v[0]==holder(s)){const n=1+G.H.filter(h=>h.rec[s.id]?.includes(v[0])).length,mx=role(s.r).self;return`نجات خودش: بار ${F(n)} از ${F(mx)}`+(n>mx?'. بیش از حد مجاز است!':'')}
+ if(s.k=='fake')return p.r=='detective'?'درست: استعلام امشب کارآگاه منفی می‌شود.':'اشتباه.';
+ if(s.k=='bullet')return mf?'گیرنده مافیاست: سرباز خارج می‌شود.':'گیرنده شهروند است: بیدارش کن تا شلیک کند و نتیجه را در جمع‌بندی وارد کن.';
+ if(s.k=='kane')return mf?'مافیاست: صبح سایدش اعلام می‌شود.':'مافیا نیست: توانایی کین سوخت.';return''}
+const coin=i=>S.G.P[i].coins??5;
+const msn=p=>side(p)=='m'&&!lone(p)&&!['khabarchin','jasoos'].includes(p.r)||side(p)=='i'&&!['majhool','tarafdar','nostra'].includes(p.r);
+const linkOf=()=>{const G=S.G;let l=kind('link')[0];if(l==null)for(let h=G.H.length;h--&&l==null;)l=G.H[h].link;return l!=null&&['nato','shayad'].includes(G.P[l].r)&&!G.P[l].dead?l:null};
+function resolve(){const G=S.G,D=new Set,N=[],say=[],off=[],sv=kind('save').concat(kind('armor')),deal=kind('deal')[0],slay=kind('slay'),snipes=steps().filter(s=>s.k=='snipe'&&!closed(s)&&G.rec[s.id]?.length);
+ let x=kind('shot')[0],late=[],turn=null;const X=z=>{const p=G.P[z];return imm(p)?`شلیک به ${nm(z)} اثر نکرد (${role(p.r).n}).`:sv.includes(z)?`${nm(z)} تیر خورد ولی نجات پیدا کرد.`:p.r=='gardan'?(late.push(z),`${nm(z)} (گردن‌کلفت) تیر خورد؛ تا آخر روز می‌ماند.`):''};if(kh()){const h=live().find(i=>G.P[i].r=='khabgard');D.add(h);N.push('شب خوابگردی بود و مافیا بیدار نشد. خوابگرد خارج می‌شود.')}
+ if(deal!=null){x=null;N.push(`معامله با ${nm(deal)} ${okDeal(deal)?'موفق بود':'ناموفق بود'}؛ شلیک شب حساب نشد.`)}
+ slay.forEach(i=>{D.add(i);N.push(`${nm(i)} سلاخی شد.`)});if(slay.length&&base()!='takavar')x=null;
+ if(x!=null&&drunk('boss')){x=null;N.push('رئیس مافیا مست بود و تیرش به سنگ خورد.')}
+ const sg=kind('strong')[0];if(sg!=null){x=null;if(kind('armor').includes(sg))N.push(`زره آهنگر جلوی تیر مرد قوی به ${nm(sg)} را گرفت.`);else{D.add(sg);N.push(`${nm(sg)} با تیر مرد قوی خارج می‌شود.`)}}
+ const rt=theft();
+ if(x!=null){const p=G.P[x];let hit=0;
+  if(p.r=='rouintan'&&!(rt&&rt[0]==x)||imm(p)||p.r=='dozd'&&rt&&G.P[rt[0]].r=='rouintan')N.push(`شلیک به ${nm(x)} اثر نکرد (${role(p.r).n}).`);
+  else if(p.r=='zereh'&&!p.off)N.push(`زره ${nm(x)} جلوی تیر را گرفت.`);
+  else if(sv.includes(x))N.push(`${nm(x)} هدف مافیا بود، ولی پزشک نجاتش داد.`);
+  else if(p.r=='enteghamjoo'&&!p.off){off.push(x);N.push(`${nm(x)} تیر خورد و به اسنایپر تبدیل شد. در بازی می‌ماند.`)}
+  else if(['leon','jansakht'].includes(p.r)&&!p.off){off.push(x);N.push(p.r=='leon'?`جلیقه ${nm(x)} افتاد.`:`${nm(x)} تیر اول را تحمل کرد و زنده ماند.`)}
+  else if(p.r=='gardan')N.push(X(x));
+  else if(p.r=='khaen'&&!p.conv){turn=x;N.push(`${nm(x)} شهروند خائن بود و به مافیا پیوست.`)}
+  else{hit=1;D.add(x);N.push(`${nm(x)} با تیر مافیا خارج می‌شود.`)}
+  const y=p.r=='takavar'?kind('revenge')[0]:null;if(y!=null){const q=G.P[y];
+   if(side(q)=='m'){D.delete(x);if(hit)N.pop();
+    if(NEG.includes(q.r))N.push('تکاور به رئیس مافیا زد: هیچ‌کدام خارج نمی‌شوند.');
+    else{D.add(y);N.push(`تکاور ${nm(y)} را زد: مافیا خارج می‌شود و تکاور می‌ماند.`);say.push('تبریک به این شهر که چه تکاوری دارد!')}}
+   else{D.add(x);N.push('تکاور به شهروند زد: تفنگ در دستش ترکید و خارج می‌شود. سیو پزشک اثری ندارد.')}}
+  if(kind('mine').concat(G.mine??[]).includes(x))N.push(`مین جلوی ${nm(x)} فعال شد. اگر مافیا خنثی نکرده، یک فدایی مافیا را هم انتخاب کن.`),G.mineHit=1}
+  const x2=xs()?kind('shot')[1]:null;if(x!=null&&x2!=null){const p=G.P[x2],t=X(x2);if(t)N.push(t);else if(p.r=='rouintan'||p.r=='zereh'&&!p.off)N.push(`شلیک به ${nm(x2)} اثر نکرد (${role(p.r).n}).`);else if(p.r=='jansakht'&&!p.off){off.push(x2);N.push(`${nm(x2)} تیر اول را تحمل کرد و زنده ماند.`)}else if(p.r=='khaen'&&!p.conv&&turn==null){turn=x2;N.push(`${nm(x2)} شهروند خائن بود و به مافیا پیوست.`)}else{D.add(x2);N.push(`${nm(x2)} با تیر اضافه مافیا خارج می‌شود.`)}}
+ for(const s of snipes){const h=holder(s),i=picks(s)[0],p=G.P[i],m=side(p)=='m';
+  if(imm(p))N.push(`تیر به ${role(p.r).n} بی‌اثر است.`);
+  else if(s.r=='sniper'&&kind('veto').includes(h)){D.add(h);N.push('فرمانده تیر را لغو کرد و تیر به تک‌تیرانداز برگشت.')}
+  else if(!m&&s.r=='sniper'&&base()=='pro'&&G.P.length>=15){if(sv.includes(i)||p.r=='rouintan')N.push(`${nm(i)} تیر خورد ولی ماند.`);else{D.add(i);N.push(`${nm(i)} با تیر شهر خارج می‌شود.`)}}
+  else if(!m){D.add(h);N.push(`${role(s.r).n} به شهروند زد و خودش خارج می‌شود.`)}
+  else if(['boss','don','doncapo'].includes(p.r))N.push('تیر به رئیس مافیا بی‌اثر بود.');
+  else if(p.r=='godfather'&&!p.off){off.push(i);N.push('جلیقه پدرخوانده افتاد.')}
+  else if(sv.includes(i)||kind('save2').includes(i))N.push(`${nm(i)} تیر خورد ولی نجات پیدا کرد.`);
+  else{D.add(i);N.push(`${nm(i)} با تیر شهر خارج می‌شود.`)}}
+ const b=kind('bullet')[0];if(b!=null&&side(G.P[b])=='m')D.add(live().find(i=>G.P[i].r=='sarbaz'));
+ for(const i of kind('kshot'))if(['mohafez','sandika','jack'].includes(G.P[i].r)||kind('armor').includes(i))N.push(`${nm(i)} (${role(G.P[i].r).n}) از تیر کیلر در امان ماند.`);else{D.add(i);N.push(`${nm(i)} با تیر کیلر خارج می‌شود.`)}
+ const coins={};for(const s of steps().filter(q=>q.k=='gamble'&&holder(q)!=null&&!blocked(q))){const i=picks(s)[0],h=holder(s),c=(G.rps||{})[s.id],w=role(s.r).n;if(i==null)continue;
+  if(!c)N.push(`${w} با ${nm(i)} بازی کرد. بازنده را پایین انتخاب کن.`);else if(c=='w'){D.add(i);N.push(`${w} از ${nm(i)} برد و او خارج می‌شود.`)}
+  else if(s.r=='ghomar'){if(c=='l')D.add(h);N.push(c=='l'?'قمارباز باخت و خودش خارج می‌شود.':'قمارباز مساوی کرد.')}
+  else{const n=Math.max(0,coin(h)-(c=='l'?2:1));coins[h]=n;N.push(`گمبلر ${c=='l'?'باخت':'مساوی کرد'}؛ ${F(n)} سکه دارد.`);if(!n){D.add(h);N.push('سکه‌های گمبلر تمام شد و خارج می‌شود.')}}}
+ for(const i of kind('zshot')){const h=live().find(q=>G.P[q].r=='zodiac');if(G.P[i].r=='mohafez'){D.add(h);N.push('زودیاک به محافظ زد و خودش خارج می‌شود.')}else{const t=X(i);if(t)N.push(t);else{D.add(i);N.push(`${nm(i)} با تیر زودیاک خارج می‌شود.`)}}}
+ {const i=kind('psy')[0],c=kind('conf')[0],h=live().find(q=>G.P[q].r=='ravanshenas');if(i!=null&&h!=null){if(G.cf=='n'){D.add(h);N.push('شلیک روانشناس رد شد و تیر به خودش برگشت.')}else if(G.cf=='y'){const t=X(i);if(t)N.push(t);else{D.add(i);N.push(`${nm(i)} با شلیک روانشناس خارج می‌شود.`)}if(c!=null&&kind('mad').includes(c)){D.add(c);N.push(`روانی ${nm(c)} را پیدا کرد؛ تأییدکننده خارج می‌شود.`)}}else N.push('جواب تأییدکننده روانشناس ثبت نشده است.')}}
+ let sher=null;{const i=kind('sher')[0],h=live().find(q=>G.P[q].r=='sherlock');if(i!=null&&h!=null&&i!=h){D.add(i);sher=[h,G.P[i].r,side(G.P[i])=='m'&&role(G.P[i].r).s!='m'];N.push(`شرلوک ${nm(i)} را سلاخی کرد و نقش ${role(G.P[i].r).n} را گرفت.`)}}
+ let oil=null,nl=null;{const h=live().find(q=>G.P[q].r=='arson'),i=kind('oil')[0];if(h!=null){oil=[...new Set([...list('oil').filter(q=>q!=h),...(i!=null?[i,h]:[])])];if(kind('fire').length){oil.forEach(q=>D.add(q));N.push(`آرسونیست آتش زد: ${oil.map(nm).join('، ')}`);oil=[]}}}
+ {const i=kind('nlist')[0];if(i!=null){if(kind('save').includes(i))N.push(`پزشک ${nm(i)} را از لیست نرون دور نگه داشت.`);else nl=[...new Set([...list('nl'),i])]}}
+ const nul=kind('strip').filter(i=>G.P[i].r!='detective'&&side(G.P[i])!='i');nul.forEach(i=>N.push(`${nm(i)} توانایی‌اش را برای همیشه از دست داد.`));
+ if(kind('grave').length)say.push('نقش خارج‌شده‌ها: '+(mix(G.P.flatMap((p,i)=>p.dead||D.has(i)?[role(p.r).n]:[])).join('، ')||'هنوز کسی خارج نشده'));
+ late=late.filter(i=>!D.has(i));late.forEach(i=>say.push(`${nm(i)} گردن‌کلفت است و دیشب تیر خورده. آخر امروز خارج می‌شود.`));
+ const yk=kind('yak')[0];if(yk!=null){D.add(live().find(q=>G.P[q].r=='yakuza'));N.push(`${nm(yk)} به مافیا پیوست و یاکوزا خارج می‌شود.`)}
+ const po=poisoned();if(po!=null&&!kind('anti').includes(po)){if(G.P[po].r=='doncapo')N.push('زهر به دن مافیا اثر نکرد.');else{D.add(po);N.push(`زهر عطار اثر کرد و ${nm(po)} خارج می‌شود.`)}}
+ for(const q of steps().filter(q=>q.k=='mason'&&holder(q)!=null&&!blocked(q)))if(picks(q).some(i=>msn(G.P[i]))){[holder(q),...ring0(q.r)].forEach(i=>D.add(i));const w=role(G.P[holder(q)].r).n;say.push(`مرگ ${w}`);N.push(`${w} فرد اشتباهی را بیدار کرد؛ خودش و حلقه‌اش خارج می‌شوند.`)}
+ const vi=kind('visit')[0];if(vi!=null&&side(G.P[vi])=='m'){const h=live().find(q=>G.P[q].r=='sirkoole');D.add(h);N.push('سیرکوله وارد خانه مافیا شد و کشته می‌شود.')}
+ const bu=kind('burn')[0],dx=kind('dex')[0];if(dx!=null)say.push(`افشای دکستر: ${nm(dx)} ${SN[side(G.P[dx])]} بود.`);else if(bu!=null)say.push(`جسد ${nm(bu)} سوخته و سایدش نامعلوم است.`);
+ const last=G.H.at(-1)?.rec.kane0?.[0],kn=live().find(i=>G.P[i].r=='kane');if(last!=null&&kn!=null&&side(G.P[last])=='m'){D.add(kn);N.push('همشهری کین بعد از افشای مافیا خارج می‌شود.')}
+ const mh=[...D].find(i=>G.P[i].r=='mohaghegh'),l=linkOf();if(mh!=null&&l!=null){D.add(l);N.push(`محقق به ${nm(l)} گره خورده بود و او را هم می‌برد.`)}
+ const k=kind('kane')[0];if(k!=null&&side(G.P[k])=='m')say.push(`${nm(k)} مافیاست.`),N.push(`صبح اعلام کن: ${nm(k)} مافیاست.`);
+ const rv=kind('revive')[0];if(rv!=null)N.push(`${nm(rv)} به بازی برمی‌گردد.`);
+ return{kill:[...D],N,say,off,deal:yk!=null?yk:deal!=null&&okDeal(deal)?deal:turn,rv,coins,late,nul,sher,oil,nl}}
+function dawn(q){const G=S.G;snap();const z=q||G.sum;G.out=[];
+ z.kill.forEach(i=>{G.P[i].dead=G.n?`شب ${F(G.n)}`:'شب معارفه'});z.off.forEach(i=>G.P[i].off=1);if(z.deal!=null&&G.P[z.deal])G.P[z.deal].conv=1;if(z.rv!=null)G.P[z.rv].dead='';for(const i in z.coins||{})G.P[i].coins=z.coins[i];(z.nul||[]).forEach(i=>G.P[i].nul=1);if(z.sher&&!G.P[z.sher[0]].dead){const p=G.P[z.sher[0]];p.r=z.sher[1];p.v=1;if(z.sher[2])p.conv=1}if(z.oil)G.oil=z.oil;if(z.nl)G.nl=z.nl;G.late=z.late||[];if(G.n&&xs())G.xsd=1;{const c=kind('curse')[0],w=kind('web');if(c!=null)G.curse=c;if(w.length==2)G.webs=[...(G.webs||[]),w]}if(G.rec.v0)G.heir=G.rec.v0[0];S.vt=0;
+ const it=kind('inter');if(it.length==2&&it.every(i=>!G.P[i].dead))G.interDone=1;
+ if(G.mineHit){G.mine=null;G.mineHit=0}else if(kind('mine').length)G.mine=kind('mine');
+ G.day=steps().filter(s=>s.day&&!closed0(s)).flatMap(s=>{const v=picks(s).filter(i=>!G.P[i].dead&&!(s.k=='mute'&&kind('unmute').includes(i)));return v.length&&(s.k!='inter'||v.length==2)?[[s.day,v]]:[]});
+ if(base()=='bounty'&&kind('mute').some(i=>G.P[i].r=='keshish')){const k=G.P.findIndex(p=>p.r=='keshish'),q=G.P.findIndex(p=>p.r=='natasha');G.day=G.day.map(([l,v])=>[l,l=='سایلنت'?v.map(i=>i==k?q:i):v])}
+ if(drunk('natasha'))G.day.push(['سایلنت',[G.P.findIndex(p=>p.r=='natasha')]]);
+ G.H.push({n:G.n,rec:G.rec,link:kind('link')[0],kill:z.kill,N:z.N});G.rec={};G.rps={};G.cf='';G.sum=null;G.n++;G.ph='day';G.votes={};G.ch=[];G.say=z.say||[];G.fresh=1;heir();G.fresh=0;
+ const a=live();G.sp=a[(G.n-1)%a.length]??a[0];stop(1)}
+const closed0=s=>blocked(s);
+/* کسانی که خروجشان به خروج دیگری وصل است: جک، تارهای عنکبوت */
+function chain(){const G=S.G,o=[];for(let go=1;go;){go=0;
+ if(G.curse!=null&&G.P[G.curse].dead){G.curse=null;const j=G.P.findIndex(p=>p.r=='jack'&&!p.dead);if(j>=0){G.P[j].dead='طلسم جک';o.push(j);go=1}}
+ for(const w of G.webs||[])if(w.some(i=>G.P[i].dead)){G.webs=G.webs.filter(z=>z!=w);const j=w.find(i=>!G.P[i].dead);if(j!=null){G.P[j].dead='تار عنکبوت';o.push(j)}go=1;break}}
+ if(o.length){const t=o.map(i=>`${nm(i)} هم خارج شد (${G.P[i].dead}).`);if(G.ph=='day'&&G.H.length&&!Object.keys(G.votes).length&&G.fresh){G.H.at(-1).kill.push(...o);G.H.at(-1).N.push(...t)}toast(t.join(' '));if(G.P[G.sp]?.dead)next(1)}}
+function heir(){chain();const G=S.G,h=G.P.find(p=>p.r=='varith'&&!p.dead),t=G.P[G.heir];if(h&&t?.dead&&['detective','zerehsaz','attar'].includes(t.r)){h.r=t.r;h.v=1;toast(`${h.n} وارث نقش ${role(t.r).n} شد. شب بیدارش کن و بگو.`)}}
+function win(){const G=S.G,l=live(),m=l.filter(i=>side(G.P[i])=='m'&&!lone(G.P[i])).length,h=r=>l.some(i=>G.P[i].r==r&&!G.P[i].conv),w=r=>{iw=role(r).n;return'i'};if(G.won){iw=G.won;return'i'}
+ if(l.length<=3){const r=SOLO3.find(h);if(r)return w(r)}if(!m&&h('jack'))return w('jack');const g=l.filter(i=>G.P[i].r=='gorg').length;if(g&&g*2>=l.length)return w('gorg');
+ const z=['zodiac','arson'].find(h);if(z)return l.length<=2?w(z):'';if(h('killer'))return!m||m>=l.length-m-1?w('killer'):'';return!m?'c':m>=l.length-m?'m':''}
+let iw='';
+const need=n=>n<=5?2:n<=7?3:n<=10?4:n<=13?5:Math.floor(n/2)-1;
+function out(i,why){const G=S.G,p=G.P[i];snap();
+ if(why=='رأی'&&['zereh','negahban'].includes(p.r)&&!p.off){p.off=1;G.votes={};return toast(`زره ${p.n} افتاد و در بازی می‌ماند.`)}
+ if(['رأی','حکم قاضی','حکم شهردار'].includes(why)){if(p.r=='jack'){G.votes={};return toast(`${p.n} با رأی خارج نمی‌شود؛ فقط نقشش اعلام می‌شود: جک گنجشکه.`)}if(why=='رأی'&&safe('زره آهنگر',i)){G.votes={};return toast(`${p.n} زره آهنگر دارد و در بازی می‌ماند.`)}}
+ p.dead=`${why}، روز ${F(G.n)}`;G.votes={};let msg=`${p.n} از بازی خارج شد.`;
+ if(p.r=='mohaghegh'){const l=linkOf();if(l!=null){G.P[l].dead=`گره محقق، روز ${F(G.n)}`;msg+=` محقق ${nm(l)} را هم با خودش برد.`}}
+ if(p.r=='hannibal'){const m=G.H.at(-1)?.rec.hannibal0?.[0];if(m!=null&&!G.P[m].dead&&['citizen','ghahreman'].includes(G.P[m].r)){G.P[m].dead=`همراه هانیبال، روز ${F(G.n)}`;msg+=` هانیبال ${nm(m)} را هم با خودش برد.`}}
+ if(G.P[G.sp].dead)next(1);toast(msg);heir();if(why=='رأی'&&['joker','gambler'].includes(p.r))G.won=role(p.r).n;if(p.r=='terror'&&G.ph=='day'&&!(base()=='bounty'&&G.n<2))terSheet(i);if(p.r=='bomber')bomb(i);if(why=='رأی'&&(SC[base()]||{}).last)lastCard()}
+const bomb=i=>{const n=S.G.P.length,f=d=>{let j=i;do j=(j+d+n)%n;while(S.G.P[j].dead&&j!=i);return j},v=[...new Set([f(1),f(-1)])].filter(j=>j!=i);sheet(`<h2>بمب منفجر شد</h2><p>دو نفر کناری هم خارج شوند؟ <b>${v.map(j=>E(nm(j))).join(' و ')}</b></p>${B('boom',v.join('|'),'بله، خارج شوند','red')} ${B('close','','نه')}`)};
+const safe=(l,i)=>(S.G.day||[]).some(d=>d[0]==l&&d[1].includes(i)),noTer=i=>S.G.P[i].r=='mohafez'||safe('محافظت از ترور',i)||safe('زره آهنگر',i);
+const terSheet=i=>sheet(`<h2>چه کسی همراه ${E(nm(i))} می‌رود؟</h2><p class="dim">نقش این بازیکن اجازه می‌دهد یک نفر را با خودش ببرد.</p><div class="chips">${live().map(q=>B('ter',q,E(nm(q))+(noTer(q)?' (در امان)':''),noTer(q)?'ghost':'',noTer(q)?'disabled':'')).join('')}</div>${B('close','','هیچ‌کس')}`);
+function lastCard(){const G=S.G;G.deck=G.deck?.length?G.deck:LAST.map((_,i)=>i);const i=G.deck.splice(rnd(G.deck.length),1)[0];sheet(`<h2>حرکت آخر: ${LAST[i][0]}</h2><p>${LAST[i][1]}</p><p class="dim">${F(G.deck.length)} کارت دیگر در دست مانده است.</p><button class="go" data-a="close">باشه</button>`)}
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const next=d=>{const a=live();if(!a.length)return;const P=S.G.P.length;let i=S.G.sp;do i=(i+d+P)%P;while(S.G.P[i].dead);S.G.sp=i;stop(1)};
+
+/* ---------- تایمر ---------- */
+let endAt=0,cfg=0,fin=0;
+const mmss=n=>n<60?F(n):F(Math.floor(n/60))+':'+F(String(n%60).padStart(2,'0'));
+const IC={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12L7 20Z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4H10V20H6ZM14 4H18V20H14Z"/></svg>',prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4L15 12L5 20ZM16 4H19V20H16Z"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4L9 12L19 20ZM5 4H8V20H5Z"/></svg>'};
+const clock=()=>{const e=$('clk');if(!e)return;const full=ch?S.ct:S.tt,x=tick?Math.max(0,(endAt-Date.now())/1000):left,g=$('ring');e.textContent=fin?'تمام':mmss(left);e.style.fontSize=fin?'60px':'';
+ $('arc').style.strokeDashoffset=653.5*(1-Math.min(1,x/full));$('arc').style.opacity=x>0?1:0;g.className='ring'+(ch?' chl':'')+(left<=10?' low':'')+(tick?' run':'')+(fin?' done':'');
+ const b=$('play');b.innerHTML=tick?IC.pause:IC.play;b.setAttribute('aria-label',tick?'مکث':'شروع')};
+function stop(r){clearInterval(tick);tick=0;fin=0;au.pause();if(r){ch=null;left=S.tt}clock()}
+function play(){if(tick)return stop();fin=0;if(left<=0)left=ch?S.ct:S.tt;ring(left);
+ endAt=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.ceil((endAt-Date.now())/1000));if(!left){clearInterval(tick);tick=0;fin=1;if(!auOK||au.currentTime<auLen-1.5)beep();try{navigator.vibrate?.([300,120,300])}catch{}toast(ch?'وقت چالش تمام شد.':'وقت نوبت تمام شد.')}clock()},100);clock()}
+/* زنگ به صورت فایل صوتی «سکوت + زنگ» از لحظه شروع پخش می‌شود: آیفون صدای رسانه را در حالت بی‌صدا هم پخش می‌کند، ولی صدای وب معمولی را نه */
+const au=new Audio();let auOK=false,auLen=0,auURL='';
+function track(sec){const sr=16000,at=Math.floor(sec*sr),n=at+Math.floor(2.4*sr),b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt()));
+ w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+ const o=new Int16Array(b,44);for(let i=at;i<n;i++){let v=0;for(const k of[0,.45]){const t=(i-at)/sr-k;if(t>=0)for(const[f,a]of[[1175,.42],[2350,.24],[3525,.14],[5900,.07]])v+=a*Math.exp(-t*(3+f/1500))*Math.sin(6.28318*f*t)}o[i]=Math.max(-1,Math.min(1,v))*32000}
+ return new Blob([b],{type:'audio/wav'})}
+function ring(sec){wake();auOK=false;auLen=sec;try{if(auURL)URL.revokeObjectURL(auURL);auURL=URL.createObjectURL(track(sec));au.src=auURL;au.play().then(()=>auOK=true,()=>auOK=false)}catch{}}
+function wake(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}}
+/* زنگ: دو ضربه، هر کدام با چند هارمونیک میرا */
+function beep(){try{actx.resume();[0,.55].forEach(d=>[[1175,.5],[2350,.22],[3525,.12],[4935,.06]].forEach(([f,v])=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+1.5);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+1.55)}))}catch{}}
+
+/* ---------- صفحه‌ها ---------- */
+const B=(a,v,t,c='',x='')=>`<button data-a="${a}" data-v="${E(v)}" class="${c}" ${x}>${t}</button>`;
+const sheet=h=>{const d=$('dlg');d.firstElementChild.innerHTML=h;if(!d.open)d.showModal()};
+const NT={rouintan:'با شات شب نمی‌میرد',nostra:'با شات شب نمی‌میرد',takavar:'اگر شات شد، بیدارش کن تا شلیک کند',mohaghegh:'اگر رفت، ناتو یا شیادی که به او گره خورده هم می‌رود',boss:'استعلامش منفی است، تیر شهر اثر ندارد',don:'استعلامش منفی است، تیر شهر اثر ندارد',sniper:'اگر شهروند بزند، خودش می‌رود',mohafez:'یاغی نمی‌تواند ترورش کند',terror:'اگر روز خارج شود، یک نفر را می‌برد',cowboy:'دوئل: از صفحه روز',maznoun:'استعلامش مثبت است',dozd:'کار نفر اول را روی نفر دوم اجرا می‌کند',saghi:'رئیس مست: تیر به سنگ',bomber:'با خروجش دو نفر کناری می‌روند',killer:'فقط تیر مرد قوی او را شب می‌کشد',joker:'با رأی خارج شود، برنده است',tyler:'یار فراماسون؛ بعد از او جایش را می‌گیرد',framason:'شب معارفه تایلر را بشناسد',ghomar:'ببازد خودش می‌رود',mashoogheh:'با خروجش شب بعد دو شلیک دارند',gardan:'شب تیر بخورد، تا آخر روز می‌ماند',khaen:'اگر مافیا بزندش، مافیا می‌شود',jack:'با رأی و تیر نمی‌رود؛ با طلسم‌شده‌اش می‌رود',zodiac:'شب‌های زوج شلیک می‌کند، شب نمی‌میرد',sandika:'با شات شب نمی‌میرد',sherlock:'دو شب اول با شات نمی‌میرد',ahangar:'زره‌اش جلوی رأی و ترور را هم می‌گیرد',ravani:'دنبال تأییدکننده روانشناس می‌گردد',jalb:'هر روز به یک نفر یک رأی اضافه می‌دهد',farari:'زنده بماند، او هم برنده است',gorg:'هر سه شب یک نفر را گرگ می‌کند',hezar:'کار روی او به خود طرف برمی‌گردد',jasoos:'فراماسون او را شهروند می‌بیند',shahrdar:'می‌تواند رأی‌گیری را لغو کند',doncapo:'استعلامش منفی است، زهر اثر ندارد',ranger:'اگر شهروند بزند، خودش می‌رود',hannibal:'اگر روز خارج شود، نشان‌شده را می‌برد',khabarchin:'کدخدا او را شهروند می‌بیند'};
+const note=p=>p.nul?'توانایی‌اش برای همیشه از بین رفته':p.r=='gambler'?`${F(p.coins??5)} سکه دارد. با رأی خارج شود، برنده است`:p.r=='neron'&&list('nl').length?'لیست: '+list('nl').map(i=>E(nm(i))).join('، '):p.r=='arson'&&list('oil').length?'نفتی‌ها: '+list('oil').map(i=>E(nm(i))).join('، '):p.r=='framason'&&!S.G.P.some(q=>q.r=='tyler')?'':p.r=='zereh'?p.off?'زره‌اش افتاده، شات اثر دارد':'زره دارد، با شات شب نمی‌میرد':p.r=='jansakht'?p.off?'تیر اول را خورده، دیگر می‌میرد':'تیر اول را تحمل می‌کند':p.r=='leon'||p.r=='godfather'?p.off?'جلیقه‌اش افتاده':'جلیقه دارد':p.r=='negahban'?p.off?'زره روزش افتاده':'در رأی‌گیری یک زره دارد':p.r=='enteghamjoo'?p.off?'اسنایپر شده، یک تیر دارد':'اگر شات شد، می‌ماند و اسنایپر می‌شود':p.r=='varith'&&S.G.heir!=null?`وارثِ ${E(nm(S.G.heir))} است`:NT[p.r]||'';
+const board=mark=>{const G=S.G,o=G.out||[],row=i=>{const p=G.P[i],x=o.includes(i);return `<div class="pl s${side(p)} ${p.dead?'dead':''} ${mark&&x?'out':''}"><span class="no">${F(i+1)}</span>${pic(p.r,p.v)}<div class="f"><div class="tag" style="font-size:18px;line-height:1.4">${E(role(p.r).n)}${p.conv?' (مافیا شده)':''}</div>${p.n=='بازیکن '+F(i+1)?'':`<div style="line-height:1.4">${E(p.n)}</div>`}${p.dead?`<div class="dim">خروج: ${p.dead}</div>`:note(p)?`<div class="nt">${note(p)}</div>`:''}</div>${mark&&!p.dead?B('out',i,x?'رفت بیرون':'خارج شد',x?'red':'ghost',`aria-pressed="${x}" aria-label="خروج ${E(p.n)}"`):''}</div>`},a=G.P.map((_,i)=>i);return a.filter(i=>!G.P[i].dead).map(row).join('')+a.filter(i=>G.P[i].dead).map(row).join('')};
+const CHV='<svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M6 9L12 15L18 9"/></svg>';
+const V={
+setup(){const s=scen(S.sc),n=tot(S.cnt),m=by(S.cnt,'m'),i=by(S.cnt,'i'),c=n-m-i,inS=new Set(['citizen',...(sk()=='target'?[]:['mafia']),...Object.values(s.q).flatMap(Object.keys),...Object.keys(S.cnt).filter(r=>S.cnt[r])]);
+ const bs=SC[S.sc]?S.sc:S.my[S.sc]?.base,X=SC[bs]?.x,ids=(S.all?[...Object.keys(R).filter(k=>bs!='pro'||!NOPRO.includes(k)),...Object.keys(S.cr)]:[...new Set([...(X||[]),...inS])]).sort((a,b)=>'mci'.indexOf(role(a).s)-'mci'.indexOf(role(b).s)),gr=S.all||X,sz={m:m,c:c,i:i},xt=r=>X&&XT.has(r),hd=(r,j)=>(gr&&(!j||role(ids[j-1]).s!=role(r).s)?`<div class="ghd s${role(r).s}"><h3 class="tag">${({m:'تیم مافیا',c:'تیم شهر',i:'مستقل‌ها'})[role(r).s]}</h3><span class="dim">${F(sz[role(r).s])} نفر</span></div>`:'')+(xt(r)&&(!j||!xt(ids[j-1])||role(ids[j-1]).s!=role(r).s)?'<div class="ghd" style="border:0"><span class="dim">از سناریوهای دیگر (اختیاری)</span></div>':'');
+ return `<div class="scr">${[...Object.entries(SC),...Object.entries(S.my)].map(([k,v])=>B('sc',k,E(v.n),k==S.sc?'on':'')).join('')}</div>
+ <p class="dim" style="margin-top:8px">${E(s.d||'سناریوی خودت')} <span class="tag si">${FR[th()].n}</span></p>
+ <div class="row" style="margin-top:8px">${Object.keys(s.q).map(q=>B('q',q,F(q)+' نفر',JSON.stringify(s.q[q])==JSON.stringify(S.cnt)?'on':'')).join('')}${RU[S.sc]?B('rules','','قانون‌ها','ghost'):''}${S.my[S.sc]?B('delsc',S.sc,'حذف این سناریو','ghost'):''}</div>
+ <div class="pan"><div class="row sp"><b>تعداد نفرات: ${F(n)}</b><span class="dim">با این دو نقش کم و زیاد می‌شود</span></div>${MULTI.filter(r=>r!='mafia'||bs!='target').map(r=>`<div class="row sp" style="margin-top:8px"><span class="tag s${R[r].s}">${R[r].n}</span><span class="row">${B('dec',r,'−','',`aria-label="کم کردن ${R[r].n}" ${S.cnt[r]?'':'disabled'}`)}<b style="min-width:34px;text-align:center">${F(S.cnt[r]||0)}</b>${B('inc',r,'+','',`aria-label="زیاد کردن ${R[r].n}" ${n<30?'':'disabled'}`)}</span></div>`).join('')}</div>
+ ${X?`<div class="pan row sp"><span class="f"><b>چیدن دلخواه نقش‌ها</b><span class="dim" style="display:block">با + اضافه کن و با − بردار. از هر نقش فقط یکی می‌شود گذاشت، جز شهروند ساده و مافیا ساده. برای ${F(n)} نفر، حدود ${F(Math.round(n/3))} نقش مافیا و مستقل متعادل است.</span></span>${B('clean','','خالی کن','ghost')}</div>`:''}
+ <div class="grid">${ids.map((r,j)=>{const k=S.cnt[r]||0;return hd(r,j)+`<div class="card ${k?'':'off'}">${k&&MULTI.includes(r)?`<span class="bdg">${F(k)}</span>`:''}<button class="pic" data-a="info" data-v="${r}" aria-label="توضیح ${E(role(r).n)}">${pic(r)}<b>${E(role(r).n)}</b></button><div class="st">${MULTI.includes(r)?B('dec',r,'−','',`aria-label="کم کردن ${E(role(r).n)}" ${k?'':'disabled'}`)+B('inc',r,'+','',`aria-label="زیاد کردن ${E(role(r).n)}"`):B('tog',r,k?'−':'+','',`aria-pressed="${!!k}" aria-label="${k?'برداشتن':'اضافه کردن'} ${E(role(r).n)}"`)}</div></div>`}).join('')}</div>
+ <div class="row" style="margin-top:14px">${B('all','',S.all?'فقط نقش‌های این سناریو':'همه نقش‌ها','ghost')}${B('newrole','','ساخت نقش جدید','ghost')}${B('savesc','','ذخیره به نام سناریوی من','ghost')}${RM||!window.FX?'':B('fx','','افکت سه‌بعدی: '+(S.fx===0?'خاموش':'روشن'),'ghost',`aria-pressed="${S.fx!==0}"`)}</div>
+ <div class="bar"><div><div class="bal"><i style="width:${c/n*100||0}%;background:var(--c)"></i><i style="width:${i/n*100||0}%;background:var(--i)"></i><i style="width:${m/n*100||0}%;background:var(--m)"></i></div><div class="row sp"><span><b>${F(n)} نفر</b> <span class="dim"><span class="tag sc">${F(c)} شهر</span>، <span class="tag sm">${F(m)} مافیا</span>${i?`، <span class="tag si">${F(i)} مستقل</span>`:''}</span></span></div><div class="row" style="margin-top:8px">${B('intro','','<span aria-hidden="true">→</span> صفحه اصلی')}${B('names','','اسم بازیکن‌ها','go f',m&&n>=4&&m<n-m?'':'disabled')}</div></div></div>`},
+names(){const n=tot(S.cnt);return `<h2>نقش‌ها چطور پخش شود؟</h2><div class="pan">${[['pick','هر کس خودش کارت برمی‌دارد','دستگاه شماره‌ها را شانسی صدا می‌زند. آن نفر از بین کارت‌های بسته یکی را انتخاب می‌کند.'],['auto','دستگاه نقش را می‌دهد','دستگاه هم شماره را شانسی صدا می‌زند، هم نقش را خودش انتخاب می‌کند.']].map(([k,t,d])=>`<button class="opt ${S.dm==k?'sel':''}" data-a="dm" data-v="${k}" aria-pressed="${S.dm==k}"><b>${t}</b><span class="dim">${d}</span></button>`).join('')}</div><h2 style="margin-top:20px">اسم بازیکن‌ها (اختیاری)</h2><p class="dim">به ترتیب نشستن. اگر ننویسی، با شماره صدا زده می‌شوند.</p><div class="pan">${Array.from({length:n},(_,i)=>`<div class="row"><b style="width:28px">${F(i+1)}</b><input class="f" id="n${i}" data-n="${i}" maxlength="24" enterkeyhint="next" autocomplete="off" placeholder="بازیکن ${F(i+1)}" value="${E(S.names[i]||'')}"></div>`).join('')}</div><div class="bar"><div class="row">${B('back','','برگشت')}${B('deal','','پخش نقش‌ها','go f')}</div></div>`},
+deal(){const G=S.G,c=G.order[G.i],p=G.P[c],r=role(p.r),pick=G.dm=='pick',nam=p.n=='بازیکن '+F(c+1)?'':p.n;
+ const who=`<div class="call"><div class="huge">${F(c+1)}</div><div style="text-align:start"><h2>${nam?E(nam):'بازیکن شماره '+F(c+1)}</h2><p class="dim">${pick?'نوبت توست، یک کارت بردار':'گوشی را ببر پیش او'}، ${G.pool||G.from?'دور دوم، ':''}کارت ${F(G.i+1)} از ${F(G.P.length)}</p></div></div>`;
+ if(pick&&!G.up){const n=G.deck.length,w=Math.min(innerWidth,760)-40,h=Math.max(360,innerHeight-190),q=FR[th()],[ba,bb]=q.c.b;let rw=1,bst=9;for(let k=1;k<=n;k++){const d=Math.abs(Math.log((w/(n/k))/(h/k)/.72));if(d<bst){bst=d;rw=k}}
+  const lo=Math.floor(n/rw),ex=n%rw,st=Math.floor((rw-ex)/2);let z=0;const em='<svg viewBox="22 28 62 68" aria-hidden="true"><path class="l" d="M60 40A26 26 0 1 0 76 84A22 22 0 1 1 60 40Z"/><circle class="g" cx="68" cy="58" r="3.500"/><circle class="l" cx="78" cy="68" r="2.500"/></svg>';
+  return `${who}<div class="deck" id="deck" style="--fr:${q.f('b')};--ba:${ba};--bb:${bb};--fa:${bb}">${Array.from({length:rw},(_,y)=>`<div>${Array.from({length:lo+(y>=st&&y<st+ex?1:0)},()=>{const i=z++,g=G.gone.includes(i);return `<button data-a="take" data-v="${i}" class="${g?'gone':''}" ${g?'disabled':''} style="animation-delay:${i*22}ms" aria-label="کارت ${F(i+1)}"><span>${em}</span></button>`}).join('')}</div>`).join('')}</div>`}
+ return `<div style="text-align:center">${G.up?`<p class="dim">بازیکن شماره ${F(c+1)}${nam?' · '+E(nam):''}</p>`:who}<button class="big ${G.up?'up':''}" ${G.up?'':'style="width:min(56vw,230px)"'} data-a="flip" aria-label="دیدن کارت"><span class="flip"><span aria-hidden="${!!G.up}">${BACK()}<b style="margin-top:8px">لمس کن تا نقشت را ببینی</b></span><span class="s${r.s}" aria-hidden="${!G.up}">${G.up?`${pic(p.r,p.v)}<h2 style="margin-top:8px">${E(r.n)}</h2><span class="tag">${SN[r.s]}</span><span class="dim">${base()=='target'&&p.r=='citizen'?'این نقش موقت است. بعد از انتخاب رئیس، نقش اصلی‌ات را می‌گیری.':E(rt(p.r))}</span>`:''}</span></span></button></div><div class="bar"><div class="row">${B('pass','','نقشم را متوجه شدم','go f',G.up?'':'disabled')}</div></div>`},
+gate(){return `<div style="text-align:center;padding-top:20px"><div style="width:170px;margin:auto">${BACK()}</div><h2 style="margin:16px 0 8px">گوشی را بده به گرداننده</h2><p class="dim">از اینجا به بعد همه نقش‌ها دیده می‌شود.</p><p style="margin-top:18px">${B('start','','من گرداننده‌ام','go')}</p></div>`},
+tabs(){const G=S.G,w=win(),t=G.ph=='night'?(G.n?`شب ${F(G.n)}`:'شب معارفه'):`روز ${F(G.n)}`;return `<div class="chips">${B('tab','play',t,G.tab=='play'?'on':'')}${B('tab','pl',`نقش‌ها (${F(live().length)})`,G.tab=='pl'?'on':'')}${B('tab','log','گزارش',G.tab=='log'?'on':'')}</div>${w&&G.n?`<div class="win s${w}"><h2>${w=='i'?iw+' برنده شد':w=='m'?'مافیا برنده شد':'شهر برنده شد'}${w!='i'&&G.P.some(p=>p.r=='farari'&&!p.dead)?'، فراری هم برنده است':''}</h2>${B('new','','بازی بعدی با همین جمع','on')}</div>`:''}`},
+pl(){const G=S.G,yg=G.P.some(p=>p.r=='yaghi'&&!p.dead)&&G.P.some(p=>['don','hacker'].includes(p.r)&&p.dead),rm=(G.ph=='day'?G.day||[]:[]).map(([l,v])=>`<p class="res">${l}: ${v.map(i=>E(nm(i))).join('، ')}</p>`).join('')+(yg?'<p class="res">یاغی فعال است و می‌تواند یک نفر را با خودش ببرد.</p>':'');return `${rm?`<div class="pan"><h3>یادآوری امروز</h3>${rm}</div>`:''}<div class="pan"><p class="dim">فقط برای چشم گرداننده. برای تغییر نقش یا وضعیت، روی «تغییر» بزن.</p>${board().replace(/(<span class="no">([۰-۹]+)<\/span>[\s\S]*?)(?=<div class="pl |$)/g,(m,a,n)=>{const i=n.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))-1;return a.replace(/<\/div>$/,B('pm',i,'تغییر')+'</div>')})}</div>`},
+log(){const H=S.G.H;return H.length?[...H].reverse().map(h=>`<div class="pan"><h3>${h.n?'شب '+F(h.n):'شب معارفه'}</h3>${(h.N.length?h.N:h.n?['جزئیاتی ثبت نشده.']:['مافیا همدیگر را شناختند.']).map(x=>`<p>${E(x)}</p>`).join('')}<p class="dim">خارج‌شده‌ها: ${h.kill.map(i=>E(nm(i))).join('، ')||'هیچ‌کس'}</p></div>`).join(''):'<p class="dim" style="margin-top:14px">بعد از هر شب، اتفاق‌ها اینجا ثبت می‌شود.</p>'},
+night(){const G=S.G;
+ if(G.sum)return `<div class="pan"><h2>جمع‌بندی شب</h2>${(G.sum.N.length?G.sum.N:['شب آرامی بود.']).map(x=>`<p>${E(x)}</p>`).join('')}</div><div class="pan"><h3>چه کسانی خارج می‌شوند؟</h3><p class="dim">پیشنهاد اپ روشن است. تصمیم آخر با گرداننده است.</p><div class="chips">${live().map(i=>B('kill',i,E(nm(i)),G.sum.kill.includes(i)?'red':'',`aria-pressed="${G.sum.kill.includes(i)}"`)).join('')}</div></div><div class="bar"><div class="row">${B('unsum','','برگشت')}${B('dawn','','اعلام صبح','go f')}</div></div>`;
+ const cards=(l=steps())=>l.map(s=>{const x=closed(s),v=G.rec[s.id]||[],h=holder(s),lastV=s.nv?G.H.flatMap(q=>q.rec[s.id]||[]):s.nr?G.H.at(-1)?.rec[s.id]||[]:[],r=s.r=='T'?{n:'تیم مافیا',s:'m'}:role(s.r),who=s.r=='T'?live().filter(i=>side(G.P[i])=='m'&&!lone(G.P[i])).map(nm).join('، '):h!=null?nm(h):'';
+ return `<div class="pan s${r.s}"><div class="row sp"><h3 class="tag" style="font-weight:400">${E(r.n)}</h3><span class="dim">${E(who)}</span></div><p>${x||E(s.t)}</p>${x||!s.m?'':`<div class="chips">${(s.k=='revive'?G.P.map((_,i)=>i).filter(i=>G.P[i].dead):live()).map(i=>B('pick',s.id+'|'+i,E(nm(i)),v.includes(i)?'on':'',`aria-pressed="${v.includes(i)}" ${lastV.includes(i)?'disabled':''}`)).join('')}</div>`}${!x&&result(s)?`<p class="res">${result(s)}</p>`:''}</div>`}).join('');
+ if(!G.n&&base()=='target'){const t=G.tg||{as:[]},n=G.P.length,bs=G.P.findIndex(p=>p.r=='boss'),sl=t.sc?slots(t.sc,n):[],ok=t.sc&&sl.every((_,a)=>t.as[a]!=null);
+  return `<div class="pan"><h2>شب انتخاب رئیس</h2><p>همه چشم‌ها بسته. فقط رئیس بیدار شود: <b class="tag sm">${E(nm(bs))}</b></p></div><div class="pan"><h3>رئیس کدام سناریو را می‌خواهد؟</h3><div class="chips">${TG.map(k=>B('tgs',k,SC[k].n,t.sc==k?'on':'',`aria-pressed="${t.sc==k}" ${qFor(k,n)?'':'disabled'}`)).join('')}</div></div>${sl.map(([r,v],a)=>`<div class="pan sm"><div class="row"><div style="width:52px">${pic(r,v)}</div><h3 class="tag" style="font-weight:400">${E(R[r].n)} کیست؟</h3></div><div class="chips">${live().filter(i=>i!=bs).map(i=>B('tga',a+'|'+i,E(nm(i)),t.as[a]==i?'on':t.as.includes(i)?'ghost':'',`aria-pressed="${t.as[a]==i}"`)).join('')}</div></div>`).join('')}${ok?`<div class="pan"><p>رئیس را بخوابان. حالا به همه دوباره نقش داده می‌شود. مافیاها هم کارت برمی‌دارند، ولی نقش خودشان را می‌بینند.</p></div>`:''}<div class="bar"><div class="row">${B('redeal','','پخش دوباره نقش‌ها','go f',ok?'':'disabled')}</div></div>`}
+ if(!G.n)return `<div class="pan"><h2>شب معارفه</h2><p>همه چشم‌ها بسته. فقط مافیا بیدار شود و هم‌تیمی‌هایش را بشناسد.${G.P.some(lone)?' دزد را بیدار نکن؛ مافیا او را نمی‌شناسد.':''}</p><div class="chips">${live().filter(i=>side(G.P[i])=='m'&&!lone(G.P[i])).map(i=>`<span class="res"><span class="tag sm">${E(role(G.P[i].r).n)}</span>: ${E(nm(i))}</span>`).join('')}</div><p class="dim">این شب کسی از بازی خارج نمی‌شود.</p></div>${cards(steps().slice(1))}<div class="pan"><h2>نقش بازیکن‌ها</h2>${board()}</div><div class="bar"><div class="row">${B('sum','','روز شد','go f')}</div></div>`;
+ const wk=[...new Set(steps().map(s=>s.r))],any=Object.values(G.rec).some(v=>v.length);
+ return `<div class="pan"><h2>نقش بازیکن‌ها</h2><p class="dim">اگر کسی امشب رفت، «خارج شد» را بزن. صبح خودش حساب می‌شود.</p>${board(1)}</div>
+ <div class="pan"><h3>ترتیب بیدار کردن</h3><p>${wk.map(x=>{const h=x=='T'?0:holder({r:x});return `<span class="tag s${x=='T'?'m':role(x).s}" ${h==null?'style="opacity:.45;text-decoration:line-through"':''}>${x=='T'?'تیم مافیا':E(role(x).n)}</span>`}).join(' ← ')}</p></div>
+ <div class="pan"><div class="row sp"><div class="f"><h3>ثبت اتفاق‌های شب</h3><p class="dim">اختیاری. اگر ثبت کنی، اپ استعلام و کشته‌ها را حساب می‌کند.</p></div>${B('note','',S.note?'بستن':'باز کردن','ghost',`aria-expanded="${!!S.note}"`)}</div></div>${S.note?cards():''}<div class="bar"><div class="row">${B('sum','',any?'جمع‌بندی شب':'روز شد','go f')}</div></div>`},
+day(){const G=S.G,a=live(),q=need(a.length),h=G.H.at(-1);
+ return `<div class="pan"><p>${G.n==1?'شب معارفه گذشت. روز اول شروع شد.':h?.kill.length?`دیشب ${h.kill.map(i=>`<b>${E(nm(i))}</b>`).join(' و ')} از بازی خارج شد.`:'دیشب کسی خارج نشد.'}</p>${(G.say||[]).map(x=>`<p class="res tag si">اعلام کن: ${E(x)}</p>`).join('')}</div>
+ <div class="pan" style="position:relative">${B('bell','','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f0b03a" d="M12 2.500Q13.600 2.500 13.700 4.200Q18.500 5.500 18.500 11Q18.500 15 20.800 17.200Q21.200 18.500 20 18.500H4Q2.800 18.500 3.200 17.200Q5.500 15 5.500 11Q5.500 5.500 10.300 4.200Q10.400 2.500 12 2.500Z"/><path fill="#fdeac8" d="M9.300 20H14.700Q14.200 22.500 12 22.500Q9.800 22.500 9.300 20Z"/><path fill="#fff" opacity=".45" d="M8 11Q8 7.500 10.500 6.300Q9.300 8.500 9.300 14H7.700Q8 12.500 8 11Z"/></svg>','bellb','aria-label="امتحان زنگ"')}<div class="ring" id="ring"><svg viewBox="0 0 240 240" aria-hidden="true"><circle class="face" cx="120" cy="120" r="94" fill="#1b1026"/><circle cx="120" cy="120" r="104" fill="none" stroke="#453257" stroke-width="13"/>${Array.from({length:60},(_,i)=>`<path d="M120 ${i%5?33:31}V${i%5?37:42}" stroke="${i%5?'#5b4570':'#c5b3cc'}" stroke-width="${i%5?1.5:2.5}" transform="rotate(${i*6} 120 120)"/>`).join('')}<circle class="arc" id="arc" cx="120" cy="120" r="104" stroke-dasharray="653.5"/></svg><div><span class="who">${ch?'چالش'+(ch.i==null?'':' '+E(nm(ch.i))):E(nm(G.sp))}</span><span class="num" id="clk"></span><span class="dim">${ch?'نوبت '+E(nm(G.sp))+' نگه داشته شده':'نوبت صحبت'}</span></div></div>
+ <div class="ctl">${ch?'':B('prev','',IC.prev,'','aria-label="بازیکن قبلی"')}<button class="go" id="play" data-a="play"></button>${ch?'':B('next','',IC.next,'','aria-label="بازیکن بعدی"')}</div>
+ <div class="row" style="justify-content:center">${ch?B('chend','',`برگشت به ${E(nm(G.sp))}`,'on'):B('ch','','چالش','on')+B('reset','','از اول')}${B('ts','','تنظیم زمان'+CHV,'ghost tsb',`aria-expanded="${!!S.ts}"`)}</div>
+ ${S.ts?[['tt','زمان نوبت'],['ct','زمان چالش']].map(([k,l])=>`<div class="row sp"><span>${l}</span><span class="row">${B('tm',k+'|-5','−','',`aria-label="کم کردن ${l}"`)}<b style="min-width:62px;text-align:center">${F(S[k])} ثانیه</b>${B('tm',k+'|5','+','',`aria-label="زیاد کردن ${l}"`)}</span></div>`).join(''):''}</div>
+ <div class="pan" style="padding:0;overflow:hidden"><button class="drop" data-a="vt" aria-expanded="${!!S.vt}"><span><b>رأی‌گیری</b><span class="dim">حد نصاب با ${F(a.length)} نفر: ${F(q)} رأی</span></span>${CHV}</button>${S.vt?`<div class="dbody"><div class="row" style="justify-content:flex-end">${B('clr','','صفر کردن','ghost')}</div>${a.map(i=>{const v=G.votes[i]||0;return `<div class="pl"><div class="f"><b>${E(nm(i))}</b>${v>=q?'<div class="tag si">به حد نصاب رسید</div>':''}</div>${B('v-',i,'−','',`aria-label="کم کردن رأی ${E(nm(i))}" ${v?'':'disabled'}`)}<b style="min-width:22px;text-align:center">${F(v)}</b>${B('v+',i,'+','',`aria-label="رأی به ${E(nm(i))}"`)}${B('vote',i,'خروج',v>=q?'red':'ghost')}</div>`}).join('')}</div>`:''}</div>
+ ${dayP()}<div class="bar"><div class="row">${B('night','','شب می‌شود','go f')}</div></div>`}};
+const DP={ghazi:['حکم قاضی',1],shahrdar:['حکم شهردار',1],cowboy:['دوئل کابوی'],sandika:['لیست سیاه سندیکا'],neron:['سوزاندن لیست نرون',1]};
+const dayP=()=>{const G=S.G,l=Object.keys(DP).filter(r=>G.P.some(p=>p.r==r&&!p.dead&&!p.nul)&&!(DP[r][1]&&(G.du||{})[r])&&(r!='neron'||list('nl').length));return l.length?`<div class="pan"><h3>توانایی‌های روز</h3><div class="chips">${l.map(r=>B('dp',r,DP[r][0])).join('')}</div></div>`:''};
+/* ---------- افکت‌های سه‌بعدی (fx.js) ---------- */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,X3=window.FX,fxOn=()=>!!X3&&S.fx!==0&&!RM,stage=()=>{const p=S.G?.ph;X3?.mode(!$('intro').hidden?'intro':fxOn()&&p!='night'&&p!='day'?'amb':'off')};
+let phk=null,gk='',calm=0;
+const party=()=>{const w=S.G&&win(),e=document.querySelector('.win');if(e&&w&&S.G.wf!=w){S.G.wf=w;save();if(fxOn())X3.burst('win',{m:'#e5483d',c:'#2bb3b5',i:'#f0b03a'}[w])}};
+function scene(){const G=S.G,p=G?.ph,k=p=='night'||p=='day'?p+G.n:'-',was=phk;phk=k;stage();
+ if(k!='-'&&was!=null&&k!=was&&!calm&&fxOn()&&X3.ready&&!X3.busy){const t=$('tr');t.innerHTML=`<b>${p=='day'?'روز '+F(G.n):G.n?'شب '+F(G.n):'شب معارفه'}</b>`;t.hidden=false;X3.trans(p,()=>{t.hidden=true;t.innerHTML='';party()})}else if(!X3?.busy)party();calm=0;
+ const g=document.querySelector('.grid'),q=g?S.sc:'';if(g&&q!=gk&&fxOn()&&$('intro').hidden){g.classList.add('in');[...g.children].slice(0,16).forEach((c,i)=>c.style.setProperty('--q',i))}if($('intro').hidden)gk=q}
+let tl=null;const flat=()=>{if(tl){tl.classList.remove('tl');tl=null}};
+const tilt=e=>{const b=fxOn()&&e.target.closest?.('.card .pic,.big,.deck button,.tlt');if(b!=tl)flat();if(!b)return;const r=b.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));tl=b;b.style.setProperty('--ry',(x-.5)*26+'deg');b.style.setProperty('--rx',(.5-y)*20+'deg');b.style.setProperty('--gx',x*100+'%');b.style.setProperty('--gy',y*100+'%');b.classList.add('tl')};
+for(const x of['pointermove','pointerdown'])document.addEventListener(x,tilt,{passive:true});for(const x of['pointerup','pointercancel','pointerleave'])document.addEventListener(x,e=>{if(e.pointerType!='mouse'||x=='pointerleave')flat()});
+$('tr').onclick=()=>X3?.skip();
+const intxt=()=>{$('ip').textContent=`${F(Object.keys(SC).length)} سناریو و ${F(Object.keys(R).length)} نقش، از پخش کارت تا رأی آخر`};
+let old='';
+function draw(){const G=S.G,k=!G?S.scr=='names'?'names':'setup':G.ph,f=document.activeElement?.dataset,a=f?.a,v=f?.v,sc=document.querySelector('.scr')?.scrollLeft;
+ $('app').innerHTML=k=='night'||k=='day'?V.tabs()+(G.tab=='pl'?V.pl():G.tab=='log'?V.log():V[k]()):V[k]();
+ $('undo').hidden=!(G&&U.length&&(k=='night'||k=='day'));$('menu').hidden=!G;
+ const fd=()=>{const d=$('deck');$('app').classList.toggle('full',!!d);if(d)d.style.height=Math.max(340,innerHeight-d.getBoundingClientRect().top-scrollY-14)+'px'};fd();window.onresize=fd;
+ const w=k+(G?.tab||'')+(G?.n??'')+!!G?.sum;if(w!=old&&(old||G))scrollTo(0,0);old=w;
+ const e=document.querySelector('.scr');if(e&&sc!=null)e.scrollLeft=sc;
+ if(a)[...document.querySelectorAll('#app [data-a]')].find(b=>b.dataset.a==a&&(b.dataset.v||'')==(v||''))?.focus({preventScroll:true});clock();save();scene()}
+const mix=d=>{for(let i=d.length;i-->1;){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}return d};
+function deal(){const d=mix(Object.entries(S.cnt).flatMap(([r,n])=>Array.from({length:n},(_,v)=>[r,v]))),pick=S.dm=='pick';
+ S.G={sc:S.sc,ph:'deal',dm:S.dm,order:mix(d.map((_,i)=>i)),deck:pick?d:[],gone:[],i:0,up:0,n:0,tab:'play',rec:{},out:[],H:[],votes:{},P:d.map(([r,v],i)=>({n:(S.names[i]||'').trim()||'بازیکن '+F(i+1),r:pick?null:r,v:pick?0:v}))};U=[];stop(1)}
+const A={
+intro(){const i=$('intro');if(!i.hidden)return 1;stop(1);if($('dlg').open)$('dlg').close();i.classList.remove('out','live');i.hidden=false;document.body.classList.add('lock');scrollTo(0,0);if(!$('ip').textContent)intxt();stage();X3?.show(()=>{if(!i.hidden&&X3.intro)i.classList.add('live')});return 1},
+enter(){const i=$('intro'),done=()=>{i.hidden=true;document.body.classList.remove('lock');draw()};if(i.classList.contains('out'))return 1;i.classList.add('out');if(fxOn()&&X3.ready)X3.enter(done);else done();return 1},
+fx(){S.fx=S.fx===0?1:0;X3?.still(!fxOn());if($('dlg').open)A.menu();toast(S.fx?'افکت‌های سه‌بعدی روشن شد.':'افکت‌های سه‌بعدی خاموش شد.')},
+sc(v){S.sc=v;S.cnt={...Object.values(scen(v).q)[0]};S.all=0},q(v){S.cnt={...scen(S.sc).q[v]}},
+inc(v){if(tot(S.cnt)<30&&(MULTI.includes(v)||!S.cnt[v]))S.cnt[v]=(S.cnt[v]||0)+1},
+tog(v){if(S.cnt[v]){S.cnt[v]=0;return}if(tot(S.cnt)>=30)return toast('حداکثر ۳۰ نفر.');S.cnt[v]=1;const o={framason:'tyler',tyler:'framason'}[v],e={majhool:'tarafdar',tarafdar:'majhool'}[v];if(o&&sk()=='pro'&&!S.cnt[o]){S.cnt[o]=1;toast('فراماسون و تایلر با هم‌اند؛ هر دو اضافه شدند.')}if(e&&S.cnt[e]){S.cnt[e]=0;toast(`${R[v].n} و ${R[e].n} یک کار می‌کنند؛ فقط یکی می‌ماند.`)}},dec(v){S.cnt[v]=Math.max(0,(S.cnt[v]||0)-1)},all(){S.all=!S.all},
+info(v){const r=role(v);const vs=WR[th()]?12:[TH[th()]?.[v]].flat().length;sheet(`<div class="row" style="justify-content:center">${Array.from({length:Math.max(1,Math.min(vs,6,S.G?1:S.cnt[v]||1))},(_,i)=>`<div class="tlt" style="width:${vs>1&&(S.cnt[v]||1)>1?84:140}px">${pic(v,i)}</div>`).join('')}</div><div class="s${r.s}" style="text-align:center"><h2>${E(r.n)}</h2><span class="tag">${SN[r.s]}</span></div><p>${E(rt(v))}</p>${S.cr[v]?B('delrole',v,'حذف این نقش','red'):''} ${B('close','','بستن')}`);return 1},
+newrole(){sheet(`<h2>نقش جدید</h2><label>اسم نقش<input id="rn" maxlength="20"></label><label>توانایی<textarea id="rt" rows="3" maxlength="300"></textarea></label><div class="chips">${['c','m','i'].map((s,i)=>`<label class="row"><input type="radio" name="rs" value="${s}" ${i?'':'checked'} style="width:22px;min-height:22px">${SN[s]}</label>`).join('')}</div><label class="row"><input type="checkbox" id="rw" checked style="width:22px;min-height:22px">شب‌ها بیدار می‌شود</label><div class="row">${B('addrole','','اضافه کن','go')}${B('close','','بستن')}</div>`);return 1},
+addrole(){const n=$('rn').value.trim();if(!n){toast('اسم نقش را بنویس.');return 1}const id='u'+Date.now().toString(36);S.cr[id]={n,t:$('rt').value.trim(),s:document.querySelector('[name=rs]:checked').value,w:$('rw').checked};S.cnt[id]=1;$('dlg').close()},
+delrole(v){delete S.cr[v];delete S.cnt[v];for(const k in S.my)for(const q in S.my[k].q)delete S.my[k].q[q][v];$('dlg').close()},
+savesc(){sheet(`<h2>ذخیره سناریو</h2><label>اسم سناریو<input id="sn" maxlength="24"></label><p class="dim">روی همین دستگاه ذخیره می‌شود.</p><div class="row">${B('addsc','','ذخیره','go')}${B('close','','بستن')}</div>`);return 1},
+addsc(){const n=$('sn').value.trim();if(!n){toast('اسم سناریو را بنویس.');return 1}const id='s'+Date.now().toString(36),c=Object.fromEntries(Object.entries(S.cnt).filter(x=>x[1]));S.my[id]={n,base:SC[S.sc]?S.sc:S.my[S.sc].base,q:{[tot(c)]:c}};S.sc=id;S.cnt={...c};$('dlg').close()},
+delsc(v){delete S.my[v];A.sc('bazpors')},
+clean(){S.cnt={boss:1}},names(){S.scr='names'},back(){S.scr='setup'},deal,flip(){S.G.up=1;const b=document.querySelector('.big');if(b?.classList.contains('up'))return 1;draw();const n=document.querySelector('.big');n.classList.remove('up');void n.offsetWidth;n.classList.add('up');if(fxOn())setTimeout(()=>X3.burst('gold'),260);return 1},
+pass(){const G=S.G;G.up=0;if(++G.i>=G.P.length){G.ph='gate';G.deck=null}},start(){S.G.ph='night'},tab(v){S.G.tab=v},
+pick(v){const[id,i]=v.split('|'),s=steps().find(x=>x.id==id),G=S.G;let c=G.rec[id]||[];c=c.includes(+i)?c.filter(x=>x!=i):s.m==1?[+i]:[...c,+i].slice(-s.m);G.rec[id]=c},
+out(v){const G=S.G,o=G.out||[],i=+v,p=G.P[i];if(o.includes(i))G.out=o.filter(x=>x!=i);else{G.out=[...o,i];if(p.r=='rouintan'||imm(p)||p.r=='zereh'&&!p.off)toast(`حواست باشد: ${p.n} ${role(p.r).n} است و با شات شب نمی‌میرد.`)}},
+note(){S.note=!S.note},vt(){S.vt=!S.vt},
+gh(v){snap();const G=S.G,b=GP()[1],t=G.rec.g0[0],g=G.P.findIndex(p=>p.r==b),h=newBoss(),nr=h?'boss':'mafia',w=h?'رئیس مافیا شد':'به مافیا پیوست';G.gp=b;if(v=='y'){G.P[g].r=G.P[t].r;G.P[g].v=1;G.P[t].r=nr;G.gh=`${E(nm(t))} ${w} و نقش ${E(role(G.P[g].r).n)} به ${E(nm(g))} رسید. هر دو را بیدار کن و بگو.`}else{G.P[g].r=nr;G.gh=`${E(nm(g))} ${w}. بیدارش کن و بگو.`}},
+tgs(v){S.G.tg={sc:v,as:[]}},
+tga(v){const[a,i]=v.split('|').map(Number),t=S.G.tg;t.as=t.as.map(x=>x==i?null:x);t.as[a]=i},
+redeal(){snap();const G=S.G,n=G.P.length,k=G.tg.sc,sl=slots(k,n),q=qFor(k,n),city=mix(Object.entries(q).filter(([r])=>R[r].s!='m').flatMap(([r,m])=>Array.from({length:m},(_,v)=>[r,v]))),pk=G.dm=='pick',bs=G.P.findIndex(p=>p.r=='boss');
+ G.P.forEach((p,i)=>{const a=G.tg.as.indexOf(i);p.fx=i==bs?[k=='namayande'?'don':'boss',0]:a>=0?sl[a]:null;if(pk){p.r=null;p.v=0}else[p.r,p.v]=p.fx||city.pop()});
+ Object.assign(G,{sc:k,from:'target',ph:'deal',order:mix(G.P.map((_,i)=>i)),deck:pk?G.P.map(()=>[0]):[],pool:city,gone:[],i:0,up:0,rec:{}})},
+boom(v){const G=S.G;v.split('|').forEach(i=>G.P[i].dead=`بمب، روز ${F(G.n)}`);if(G.P[G.sp].dead)next(1);heir();$('dlg').close();toast('دو نفر کناری هم خارج شدند.')},
+rps(v){const[id,c]=v.split('|'),G=S.G;G.rps={...G.rps,[id]:G.rps?.[id]==c?'':c}},cf(v){S.G.cf=S.G.cf==v?'':v},
+dp(r){const G=S.G,i=G.P.findIndex(p=>p.r==r&&!p.dead),L=a=>live().filter(q=>q!=i).map(q=>B(a,(a=='duel'?i:r)+'|'+q,E(nm(q)))).join('');sheet(`<h2>${DP[r][0]}</h2>`+(r=='cowboy'?`<p class="dim">با چه کسی دوئل می‌کند؟ هر دو خارج می‌شوند.</p><div class="chips">${L('duel')}</div>`:r=='neron'?`<p>این افراد خارج می‌شوند: <b>${list('nl').map(q=>E(nm(q))).join('، ')}</b></p>${B('nburn','','لیست را بسوزان','red')}`:r=='sandika'?`<p class="dim">در رأی‌گیری دوم، کدام نفر از لیست سیاه حذف شود؟ شروع لیست: ${G.H[0]?.rec.s0?.length?E(nm(G.H[0].rec.s0[0])):'ثبت نشده'}</p><div class="chips">${L('jud')}</div>`:`<p class="dim">بعد از دفاعیه. اگر خودش متهم باشد نمی‌تواند.</p>${B('jud',r+'|x','رأی‌گیری امروز لغو شود','go')}<h3>خروج مستقیم یک متهم</h3><div class="chips">${L('jud')}</div>`)+` ${B('close','','بستن')}`);return 1},
+jud(v){const[r,i]=v.split('|'),G=S.G;$('dlg').close();if(i=='x'){snap();G.votes={};toast('رأی‌گیری امروز لغو شد. کسی خارج نمی‌شود.')}else out(+i,r=='sandika'?'لیست سیاه':DP[r][0]);if(DP[r][1])G.du={...G.du,[r]:1}},
+nburn(){const G=S.G;snap();list('nl').forEach(i=>G.P[i].dead=`لیست نرون، روز ${F(G.n)}`);G.nl=[];G.du={...G.du,neron:1};$('dlg').close();if(G.P[G.sp].dead)next(1);heir();toast('لیست نرون سوخت.')},
+ter(v){const G=S.G;G.P[v].dead=`ترور، روز ${F(G.n)}`;if(G.P[G.sp].dead)next(1);heir();$('dlg').close();toast(`${nm(v)} هم از بازی خارج شد.`)},
+duel(v){const[c,t]=v.split('|').map(Number),G=S.G;snap();for(const i of[c,t])G.P[i].dead=`دوئل، روز ${F(G.n)}`;if(G.P[G.sp].dead)next(1);heir();$('dlg').close();toast(`دوئل: ${nm(c)} و ${nm(t)} خارج شدند. حالا شب کن.`)},
+setr(v){snap();const r=$('sr').value,p=S.G.P[v];p.r=r;p.v=0;p.off=0;p.nul=0;delete p.coins;$('dlg').close();toast('نقش عوض شد.')},
+rules(){const k=S.G?base():SC[S.sc]?S.sc:S.my[S.sc]?.base;sheet(`<h2>قانون‌های ${E(SC[k].n)}</h2>${(RU[k]||[SC[k].d]).map(x=>`<p>${x}</p>`).join('')}<p class="dim">توضیح هر نقش با لمس کارتش باز می‌شود.</p>${B('close','','بستن')}`);return 1},ts(){S.ts=!S.ts},dm(v){S.dm=v},
+take(v){const G=S.G;if(G.up)return 1;const p=G.P[G.order[G.i]];[p.r,p.v]=G.pool?p.fx||G.pool.pop():G.deck[v];G.gone=[...G.gone,+v];return A.flip()},
+sum(){const G=S.G;if(!G.n&&steps().some(q=>q.k=='ghost')&&!G.gh)return toast('اول رئیس مافیا را مشخص کن.');if(!G.n)return void dawn({kill:[],N:[],off:[],say:[]});const z=resolve();z.kill=[...new Set([...z.kill,...(G.out||[])])];if(z.N.length||Object.values(G.rec).some(v=>v.length))G.sum=z;else dawn(z)},unsum(){S.G.sum=null},kill(v){const z=S.G.sum;z.kill=z.kill.includes(+v)?z.kill.filter(i=>i!=v):[...z.kill,+v]},dawn,
+prev(){next(-1)},next(){next(1)},play(){play();return 1},reset(){stop(1);return 1},
+tm(v){const[k,d]=v.split('|'),mine=k==(ch?'ct':'tt'),full=left==S[k];S[k]=Math.min(300,Math.max(10,S[k]+ +d));if(mine&&!tick&&(full||!left))left=S[k]},
+bell(){if(tick)stop();ring(.05);setTimeout(()=>{if(!auOK)beep()},900);return 1},
+ch(){stop();const c=S.G.ch||[];sheet(`<h2>چالش را چه کسی گرفت؟</h2><div class="chips">${live().filter(i=>i!=S.G.sp).map(i=>B('chgo',i,E(nm(i))+(c.includes(i)?' (گرفته)':''),c.includes(i)?'ghost':'')).join('')}</div>${B('chgo','','بدون اسم','go')} ${B('close','','بستن')}`);return 1},
+chgo(v){$('dlg').close();const i=v===''?null:+v;if(i!=null)S.G.ch=[...new Set([...(S.G.ch||[]),i])];ch={i,left};left=S.ct;play()},
+chend(){const l=ch.left;stop();ch=null;left=l},
+'v+'(v){S.G.votes[v]=Math.min(live().length,(S.G.votes[v]||0)+1)},'v-'(v){S.G.votes[v]--},clr(){S.G.votes={}},vote(v){out(+v,'رأی')},
+night(){snap();stop(1);(S.G.late||[]).forEach(i=>{if(!S.G.P[i].dead)S.G.P[i].dead=`تیر شب قبل، روز ${F(S.G.n)}`});S.G.late=[];heir();S.G.ph='night';S.G.votes={}},
+pm(v){const p=S.G.P[v];sheet(`<h2>${E(p.n)}</h2><p class="dim">${E(role(p.r).n)}</p><div class="chips">${p.dead?B('pback',v,'برگرداندن به بازی','go'):B('pout',v,'خروج از بازی','red')}${B('pconv',v,p.conv?'لغو جذب مافیا':'جذب مافیا شود')}${B('poff',v,p.off?'زره برگردد':'زره بیفتد')}</div>${p.r=='gambler'?`<div class="row"><span>سکه‌ها: <b>${F(p.coins??5)}</b></span>${B('coin',v+'|-1','−')}${B('coin',v+'|1','+')}</div>`:''}${p.r=='cowboy'&&!p.dead&&S.G.ph=='day'?`<h3>دوئل با</h3><div class="chips">${live().filter(i=>i!=v).map(i=>B('duel',v+'|'+i,E(nm(i)))).join('')}</div>`:''}<h3>نقش دیگری بده</h3><div class="row"><select id="sr" class="f" aria-label="نقش تازه">${[...new Set([...Object.values(scen(S.G.sc).q).flatMap(Object.keys),...Object.keys(R),...Object.keys(S.cr)])].map(k=>`<option value="${k}" ${k==p.r?'selected':''}>${E(role(k).n)}</option>`).join('')}</select>${B('setr',v,'ثبت')}</div><h3>جابه‌جایی نقش با</h3><div class="chips">${S.G.P.map((o,i)=>i==v?'':B('swap',v+'|'+i,E(o.n))).join('')}</div>${B('close','','بستن')}`);return 1},
+coin(v){const[i,d]=v.split('|').map(Number),p=S.G.P[i];snap();p.coins=Math.max(0,(p.coins??5)+d);draw();return A.pm(i)},
+pback(v){snap();S.G.P[v].dead='';$('dlg').close()},pout(v){out(+v,S.G.ph=='day'?'گرداننده':'گرداننده');$('dlg').close()},pconv(v){snap();S.G.P[v].conv=!S.G.P[v].conv;$('dlg').close()},poff(v){snap();S.G.P[v].off=!S.G.P[v].off;$('dlg').close()},
+swap(v){snap();const[a,b]=v.split('|').map(i=>S.G.P[i]);for(const k of['r','v','conv','off','coins','nul'])[a[k],b[k]]=[b[k],a[k]];$('dlg').close();toast('نقش‌ها جابه‌جا شد.')},
+undo(){if(U.length){S.G=JSON.parse(U.pop());calm=1;stop(1);toast('یک قدم به عقب برگشت.')}},
+menu(){sheet(`<h2>منو</h2><p class="dim">با این دو گزینه بازی فعلی پاک می‌شود.</p>${B('rules','','قانون‌های سناریو')} ${B('new','','پخش دوباره با همین جمع','go')} ${B('home','','تغییر سناریو و نفرات','red')} ${B('close','','ادامه بازی')} ${B('intro','','صفحه ورود','ghost')} ${RM||!window.FX?'':B('fx','','افکت سه‌بعدی: '+(S.fx===0?'خاموش':'روشن'),'ghost',`aria-pressed="${S.fx!==0}"`)}`);return 1},
+new(){$('dlg').close();deal()},home(){$('dlg').close();stop(1);S.G=null;S.scr='setup';U=[]},close(){$('dlg').close();return 1}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!A[b.dataset.a]?.(b.dataset.v))draw()});
+document.addEventListener('input',e=>{if(e.target.dataset.n){S.names[e.target.dataset.n]=e.target.value;save()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset?.n)$('n'+(+e.target.dataset.n+1))?.focus()});
+const boot=d=>{try{const s=d?.S||JSON.parse(localStorage.getItem(KEY));if(s?.cnt)S={...S,...s};one(S.cnt);if((S.sc in SC?S.sc:S.my[S.sc]?.base)=='pro')NOPRO.forEach(k=>delete S.cnt[k]);for(const k in S.my)Object.values(S.my[k].q).forEach(one);if(S.G?.ph=='deal'&&(!S.G.order||typeof S.G.deck?.[0]=='string'))S.G=null}catch{}if(d?.U)U=d.U;left=S.tt;
+ const i=$('intro');if(S.G)i.hidden=true;else{document.body.classList.add('lock');intxt()}draw();
+ X3?.start({intro:!i.hidden,still:!fxOn(),onReady(){stage();if(!i.hidden&&X3.intro)i.classList.add('live')},onLost(){i.classList.remove('live');$('tr').hidden=true}})};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,U}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script><script>if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js')</script></body></html>
